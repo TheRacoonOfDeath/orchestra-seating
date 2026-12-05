@@ -28,6 +28,13 @@ projects, participation, program and assignments through `ProjectsService`, memb
   (`ProjectsService::playedParts()`, orchestra-projects 0.30; only for users with
   `orchestra_projects_assignment_history_read`). Browsers that show their own picker may ignore
   the colors.
+- **New members:** conductors and organizers (`orchestra_seating_plan_manage` together with
+  `orchestra_projects_participation_read_others`) see a small "new" tag ("neu", title "new member")
+  in the top right corner of everyone who plays their first project, i.e. accepted no project that
+  started earlier (`ProjectsService::newMemberIds()`, orchestra-projects 0.49; with an older
+  orchestra-projects there is none). It is there in the editor and in completed projects, not for
+  members and not in the PDF. It is the `orchestra-seating__new` element of the person, so it follows
+  them while they are dragged.
 - **Short names:** seats are small, so the voices on them use the short names of the instruments
   of orchestra-library 0.11 (`LibraryService::shortName()`): "Solo Git 1" instead of
   "Solo Gitarre 1"; the full voice appears when pointed at. In the editor, the closed select shows

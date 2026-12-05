@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6c6b6871d86ec7fa861519c9835cc605",
+    "content-hash": "09bb10fae7212c4c5e209c3975b68843",
     "packages": [
         {
             "name": "yahnis-elsts/plugin-update-checker",
@@ -604,16 +604,16 @@
         },
         {
             "name": "orchestra/projects",
-            "version": "v0.35.0",
+            "version": "v0.49.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TheRacoonOfDeath/orchestra-projects.git",
-                "reference": "336735f0461046ec8aaab1f20c667f1263d77d01"
+                "reference": "6db80c5648683a1c13d72ebbd87c318ec7947b79"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TheRacoonOfDeath/orchestra-projects/zipball/336735f0461046ec8aaab1f20c667f1263d77d01",
-                "reference": "336735f0461046ec8aaab1f20c667f1263d77d01",
+                "url": "https://api.github.com/repos/TheRacoonOfDeath/orchestra-projects/zipball/6db80c5648683a1c13d72ebbd87c318ec7947b79",
+                "reference": "6db80c5648683a1c13d72ebbd87c318ec7947b79",
                 "shasum": ""
             },
             "require": {
@@ -621,10 +621,10 @@
                 "yahnis-elsts/plugin-update-checker": "^5.7"
             },
             "require-dev": {
-                "orchestra/core": "^0.15",
+                "orchestra/core": "^0.19",
                 "orchestra/email": "^0.10",
-                "orchestra/library": "^0.2",
-                "orchestra/members": "^0.14",
+                "orchestra/library": "^0.13",
+                "orchestra/members": "^0.22",
                 "phpstan/phpstan": "^2.2",
                 "phpunit/phpunit": "^12.0",
                 "squizlabs/php_codesniffer": "^3.13",
@@ -665,14 +665,14 @@
                 ]
             },
             "license": [
-                "MIT"
+                "GPL-2.0-or-later"
             ],
             "description": "Projects, programs, participation and assignments for the Orchestra plugin suite.",
             "support": {
-                "source": "https://github.com/TheRacoonOfDeath/orchestra-projects/tree/v0.35.0",
+                "source": "https://github.com/TheRacoonOfDeath/orchestra-projects/tree/v0.49.0",
                 "issues": "https://github.com/TheRacoonOfDeath/orchestra-projects/issues"
             },
-            "time": "2026-11-06T07:00:15+00:00"
+            "time": "2026-12-05T17:09:37+00:00"
         },
         {
             "name": "phar-io/manifest",

@@ -354,7 +354,18 @@ final class SeatingEditor
         return '<div class="orchestra-seating__person"' . self::tone($person->tone($pieceId))
             . ($editable ? ' data-seating-person="' . $person->userId . '" tabindex="0" role="button"' : '')
             . ' title="' . \esc_attr($person->name) . '">'
-            . '<span class="orchestra-seating__name">' . \esc_html($person->name) . '</span>' . $voices . '</div>';
+            . '<span class="orchestra-seating__name">' . \esc_html($person->name) . '</span>'
+            . ($person->new ? self::newMark() : '') . $voices . '</div>';
+    }
+
+    /**
+     * A small tag in the corner of a person who plays their first project; seats have no room for
+     * "new member", which is its title.
+     */
+    private static function newMark(): string
+    {
+        return '<span class="orchestra-seating__new" title="' . \esc_attr__('new member', 'orchestra-seating') . '">'
+            . \esc_html_x('new', 'short for new member', 'orchestra-seating') . '</span>';
     }
 
     /**

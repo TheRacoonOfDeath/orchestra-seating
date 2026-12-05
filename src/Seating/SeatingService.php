@@ -22,6 +22,8 @@ final class SeatingService
     private const ASSIGNMENT_MANAGE = 'orchestra_projects_assignment_manage';
     /** The capability of orchestra-projects for seeing what members played before. */
     private const ASSIGNMENT_HISTORY_READ = 'orchestra_projects_assignment_history_read';
+    /** The capability of orchestra-projects for seeing others' participation, e.g. who is new. */
+    private const PARTICIPATION_READ_OTHERS = 'orchestra_projects_participation_read_others';
 
     public function __construct(
         private readonly SeatingRepository $repository,
@@ -240,6 +242,26 @@ final class SeatingService
         }
 
         return $parts;
+    }
+
+    /**
+     * The people who play their first project (orchestra-projects 0.49), for conductors and
+     * organizers; empty with an older orchestra-projects or for users who may not see others'
+     * participation.
+     *
+     * @return array<int, true> user ID => true
+     */
+    public function newMemberIds(int $projectId): array
+    {
+        // Plugins are updated one by one, so an older orchestra-projects may still be running.
+        if (
+            !\in_array('newMemberIds', \get_class_methods($this->projects), true)
+            || !\current_user_can(self::PARTICIPATION_READ_OTHERS)
+        ) {
+            return [];
+        }
+
+        return \array_fill_keys($this->projects->newMemberIds($projectId), true);
     }
 
     /**

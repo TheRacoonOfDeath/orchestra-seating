@@ -23,6 +23,8 @@ Part of the Orchestra plugin suite. Requires
   time is green, a part they played before yellow. The new color and outline show right away; moves
   and voices are saved together with "Save seating", and leaving the page with unsaved changes
   asks first (orchestra-core 0.19)
+- Conductors and organizers see a small "new" tag on everyone who plays their first project
+  (with orchestra-projects 0.49 or later); members do not
 - The seats show the voices with the short names of the instruments (e.g. "Git 1" for
   "Gitarre 1", orchestra-library 0.11); the full name appears when pointed at and in the open
   dropdown

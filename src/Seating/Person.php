@@ -20,7 +20,25 @@ final class Person
         public readonly array $parts = [],
         /** @var array<int, string> piece ID => the part with the short name of its instrument, e.g. "Git 1" */
         public readonly array $shortVoices = [],
+        /** Whether the person plays their first project; only set for conductors and organizers */
+        public readonly bool $new = false,
     ) {
+    }
+
+    /**
+     * The person, marked as playing their first project.
+     */
+    public function asNew(): self
+    {
+        return new self(
+            $this->userId,
+            $this->name,
+            $this->voices,
+            $this->tones,
+            $this->parts,
+            $this->shortVoices,
+            true
+        );
     }
 
     /**

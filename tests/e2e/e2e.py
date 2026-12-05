@@ -323,6 +323,33 @@ def option_order(page, user):
     return re.findall(r'<option value="\d+"[^>]*>([^<]+)', select.group(0)) if select else []
 
 
+# Mia accepted an earlier project; the others play their first one (orchestra-projects 0.49).
+NEW_MARK = '<span class="orchestra-seating__new" title="new member">new</span>'
+wp("post", "meta", "update", str(PROJECT), "orchestra_projects_start_date", "2027-03-01")
+earlier = int(wp_eval('$id = wp_insert_post(["post_type" => "orchestra_project", "post_status" => "publish",'
+                      ' "post_title" => "Earlier"]); update_post_meta($id, "orchestra_projects_status", "completed");'
+                      ' update_post_meta($id, "orchestra_projects_start_date", "2026-03-01"); echo $id;'))
+wp_eval(f'global $wpdb; $wpdb->insert("{{$wpdb->prefix}}orchestra_projects_participation",'
+        f' ["project_id" => {earlier}, "user_id" => {ids["mia"]}, "status" => "accepted"]);')
+
+
+def person_html(page, name):
+    return next((p for p in re.findall(r'<div class="orchestra-seating__person".*?</div>', page, flags=re.S)
+                 if f'title="{name}"' in p.split(">", 1)[0]), "")
+
+
+for session in (conductor, organizer):
+    _, mark_page = session.get(TAB)
+    check(NEW_MARK in person_html(mark_page, "Max") and NEW_MARK not in person_html(mark_page, "Mia"),
+          "the seating marks who plays their first project")
+phase("parts_assigned")
+_, mark_page = mia.get(TAB)
+check("orchestra-seating__new" not in mark_page and "Max" in text(mark_page), "members do not see who is new")
+phase("completed")
+_, mark_page = conductor.get(TAB)
+check(NEW_MARK in person_html(mark_page, "Max"), "completed projects keep the mark for conductors and organizers")
+phase("open")
+wp_eval(f"wp_delete_post({earlier}, true);")
 check(option_order(played_page, "mia") == ["Horn 2", "Horn 1"] and option_order(played_page, "lena") == ["Horn 1", "Horn 2"],
       "the voice played last time comes first, then those played before, then the others, each by name")
 wp_eval('global $wpdb; $wpdb->query("DELETE FROM {$wpdb->prefix}orchestra_projects_assignments'

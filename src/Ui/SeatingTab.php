@@ -99,9 +99,11 @@ final class SeatingTab
 
         SeatingEditor::enqueue($this->pluginFile);
         $plan = $this->seating->plan($project);
+        // Who plays their first project, for conductors and organizers (also in completed projects).
+        $new = \current_user_can(Capabilities::PLAN_MANAGE) ? $this->seating->newMemberIds($project->id) : [];
         $people = [];
         foreach ($this->seating->people($plan) as $person) {
-            $people[$person->userId] = $person;
+            $people[$person->userId] = isset($new[$person->userId]) ? $person->asNew() : $person;
         }
         $pieces = $this->seating->programPieces($project->id);
         $requested = \absint(\is_string($_GET[self::PIECE_PARAMETER] ?? null) ? $_GET[self::PIECE_PARAMETER] : 0);

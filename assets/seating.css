@@ -434,6 +434,26 @@
     right: calc(var(--orchestra-seating-gap) / -2 - 2px);
 }
 
+/* A person who plays their first project: a small tag in the corner, for conductors and organizers. */
+.orchestra-seating__person:has(.orchestra-seating__new) {
+    position: relative;
+}
+
+.orchestra-seating__new {
+    background: #1e3a8a;
+    border-bottom-left-radius: var(--orchestra-radius-small, 6px);
+    color: #fff;
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    padding: 0 0.3em;
+    position: absolute;
+    right: 0;
+    text-transform: uppercase;
+    top: 0;
+}
+
 .orchestra-seating__ghost {
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
     cursor: grabbing;
