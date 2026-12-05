@@ -20,6 +20,18 @@
     justify-content: flex-end;
 }
 
+/* The select of the projects and its button side by side; the button wraps below on phones. */
+.orchestra-seating__copy {
+    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+}
+
+.orchestra-seating__copy > .orchestra-field {
+    flex: 1 1 16rem;
+}
+
 .orchestra-seating__scroll {
     container-type: inline-size;
     overflow-x: auto;

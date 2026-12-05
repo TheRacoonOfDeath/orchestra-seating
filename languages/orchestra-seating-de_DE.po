@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-seating\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 17:16+0100\n"
+"POT-Creation-Date: 2026-12-05 17:48+0100\n"
 "PO-Revision-Date: 2026-10-18 00:00+0000\n"
 "Last-Translator: Julian Nickerl\n"
 "Language-Team: German\n"
@@ -23,7 +23,7 @@ msgstr "Dirigent"
 msgid "Seating: %s"
 msgstr "Sitzplan: %s"
 
-#: src/Export/SeatingPdfController.php:65 src/Ui/SeatingController.php:53
+#: src/Export/SeatingPdfController.php:65 src/Ui/SeatingController.php:54
 msgid "You are not allowed to do this."
 msgstr "Das darfst du nicht."
 
@@ -73,40 +73,58 @@ msgstr "Reihe"
 msgid "Seat"
 msgstr "Platz"
 
-#: src/Seating/SeatingInput.php:71
+#: src/Seating/SeatingInput.php:70
+msgid "Choose a project whose seating can be taken over."
+msgstr "Wähle ein Projekt, dessen Sitzplan übernommen werden kann."
+
+#: src/Seating/SeatingInput.php:74
+msgid "Nobody who is seated there takes part in this project."
+msgstr "Niemand, der dort einen Platz hat, nimmt an diesem Projekt teil."
+
+#: src/Seating/SeatingInput.php:92
 msgid "A seat is outside the grid."
 msgstr "Ein Platz liegt außerhalb des Rasters."
 
-#: src/Seating/SeatingInput.php:75
+#: src/Seating/SeatingInput.php:96
 msgid "Two people cannot sit on the same seat."
 msgstr "Zwei Personen können nicht auf demselben Platz sitzen."
 
-#: src/Seating/SeatingInput.php:146 src/Seating/SeatingInput.php:156
+#: src/Seating/SeatingInput.php:167 src/Seating/SeatingInput.php:177
 msgid "This row or column does not exist."
 msgstr "Diese Reihe oder Spalte gibt es nicht."
 
-#: src/Seating/SeatingInput.php:149 src/Seating/SeatingInput.php:188
+#: src/Seating/SeatingInput.php:170 src/Seating/SeatingInput.php:209
 msgid "The grid cannot get any larger."
 msgstr "Das Raster kann nicht größer werden."
 
-#: src/Seating/SeatingInput.php:159
+#: src/Seating/SeatingInput.php:180
 msgid "The last row or column cannot be deleted."
 msgstr "Die letzte Reihe oder Spalte kann nicht gelöscht werden."
 
-#: src/Seating/SeatingInput.php:183
+#: src/Seating/SeatingInput.php:204
 msgid "The person cannot be seated there."
 msgstr "Die Person kann dort nicht platziert werden."
 
-#: src/Ui/SeatingController.php:56
+#: src/Ui/SeatingController.php:57
 msgid "The seating of a completed project cannot be changed."
 msgstr ""
 "Der Sitzplan eines abgeschlossenen Projekts kann nicht geändert werden."
 
-#: src/Ui/SeatingController.php:84
+#. translators: %s: project title
+#: src/Ui/SeatingController.php:94
+#, php-format
+msgid "The seating of %s has been taken over."
+msgstr "Der Sitzplan von %s wurde übernommen."
+
+#: src/Ui/SeatingController.php:105
+msgid "The voices were not changed."
+msgstr "Die Stimmen wurden nicht geändert."
+
+#: src/Ui/SeatingController.php:110
 msgid "The voice has been changed."
 msgstr "Die Stimme wurde geändert."
 
-#: src/Ui/SeatingController.php:87
+#: src/Ui/SeatingController.php:113
 msgid "The seating has been saved."
 msgstr "Der Sitzplan wurde gespeichert."
 
@@ -121,7 +139,7 @@ msgstr ""
 msgid "Not seated"
 msgstr "Ohne Platz"
 
-#: src/Ui/SeatingEditor.php:97
+#: src/Ui/SeatingEditor.php:98
 msgid ""
 "Drag people onto the seats, or off the seats to unseat them. Dropping on a "
 "taken seat swaps the two; dropping on the left or right edge of a seat puts "
@@ -255,3 +273,28 @@ msgid "Nobody has accepted yet. Everyone who registers can be seated here."
 msgstr ""
 "Noch niemand hat sich angemeldet. Alle, die sich anmelden, können hier "
 "gesetzt werden."
+
+#. translators: 1: project title, 2: its status
+#: src/Ui/SeatingTab.php:230
+#, php-format
+msgid "%1$s (%2$s)"
+msgstr "%1$s (%2$s)"
+
+#: src/Ui/SeatingTab.php:239
+msgid "Take over the seating of another project"
+msgstr "Sitzplan eines anderen Projekts übernehmen"
+
+#: src/Ui/SeatingTab.php:244
+msgid ""
+"Replace the current seating with the seating of the chosen project? Only "
+"people who take part in both projects are seated, and they get their voices "
+"from it in the pieces both programs share. Everyone else is not seated."
+msgstr ""
+"Den aktuellen Sitzplan durch den Sitzplan des gewählten Projekts ersetzen? "
+"Nur wer an beiden Projekten teilnimmt, bekommt einen Platz und in den "
+"Stücken, die in beiden Programmen sind, die Stimme von dort. Alle anderen "
+"haben dann keinen Platz."
+
+#: src/Ui/SeatingTab.php:248
+msgid "Take over seating"
+msgstr "Sitzplan übernehmen"

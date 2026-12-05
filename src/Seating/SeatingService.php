@@ -7,6 +7,7 @@ namespace Orchestra\Seating\Seating;
 use Orchestra\Library\LibraryService;
 use Orchestra\Library\Part\Part;
 use Orchestra\Members\MembersService;
+use Orchestra\Projects\Assignment\Assignment;
 use Orchestra\Projects\Participation\ParticipationStatus;
 use Orchestra\Projects\Project\Project;
 use Orchestra\Projects\ProjectsService;
@@ -170,6 +171,75 @@ final class SeatingService
         }
 
         return $played;
+    }
+
+    /**
+     * The projects whose seating can be taken over into the project, newest first.
+     *
+     * @return list<Project>
+     */
+    public function copySources(Project $project): array
+    {
+        return CopySources::filter(
+            $this->projects->projects(),
+            $this->repository->savedProjectIds(),
+            $project->id,
+            \wp_date('Y-m-d') ?: \gmdate('Y-m-d')
+        );
+    }
+
+    /**
+     * The saved seating of a project, as it was arranged; null if it has never been saved.
+     */
+    public function savedPlan(int $projectId): ?SeatingPlan
+    {
+        return $this->repository->find($projectId);
+    }
+
+    /**
+     * The voices taken over from another project: in every piece of both programs, the people get
+     * the part they had there. People without a part there keep theirs; parts they already have are
+     * left out.
+     *
+     * @param list<int> $userIds
+     * @return list<array{pieceId: int, userId: int, partId: ?int}>
+     */
+    public function copiedVoices(int $sourceProjectId, int $targetProjectId, array $userIds): array
+    {
+        $pieceIds = \array_intersect(
+            $this->projects->programPieceIds($targetProjectId),
+            $this->projects->programPieceIds($sourceProjectId)
+        );
+        $current = self::partsByPiece($this->projects->assignments($targetProjectId));
+        $changes = [];
+        foreach (self::partsByPiece($this->projects->assignments($sourceProjectId)) as $pieceId => $parts) {
+            if (!\in_array($pieceId, $pieceIds, true)) {
+                continue;
+            }
+            foreach ($parts as $userId => $partId) {
+                if (\in_array($userId, $userIds, true) && ($current[$pieceId][$userId] ?? null) !== $partId) {
+                    $changes[] = ['pieceId' => $pieceId, 'userId' => $userId, 'partId' => $partId];
+                }
+            }
+        }
+
+        return $changes;
+    }
+
+    /**
+     * @param list<Assignment> $assignments
+     * @return array<int, array<int, int>> piece ID => user ID => part ID
+     */
+    private static function partsByPiece(array $assignments): array
+    {
+        $parts = [];
+        foreach ($assignments as $assignment) {
+            if ($assignment->userId !== null) {
+                $parts[$assignment->pieceId][$assignment->userId] = $assignment->partId;
+            }
+        }
+
+        return $parts;
     }
 
     /**

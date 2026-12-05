@@ -24,9 +24,13 @@ final class SeatingInput
     public const FIELD_VOICES = 'voice';
     /** `voice_was[pieceId][userId]`: the part shown when the page was loaded */
     public const FIELD_VOICES_WAS = 'voice_was';
+    /** The project whose seating is taken over, with `copy` */
+    public const FIELD_COPY_PROJECT = 'copy_project';
 
     public const SAVE = 'save';
     public const CLEAR = 'clear';
+    /** Takes over the seating of another project */
+    public const COPY = 'copy';
     public const INSERT_BETWEEN = 'insert_between';
     /** Sent by seating.js when a voice is changed; saves the seating and the voices */
     public const VOICES = 'voices';
@@ -48,13 +52,30 @@ final class SeatingInput
      * @param array<mixed> $input Unslashed form data
      * @param Closure(bool $seatOrganizers): list<int> $people The people to seat, depending on
      *        whether organizers are seated
+     * @param (Closure(int $projectId): ?SeatingPlan)|null $source The saved seating of a project
+     *        that may be taken over, null for every other project
      * @return array{SeatingPlan, list<string>} the new plan, or the current one and error messages
      */
-    public static function apply(array $input, SeatingPlan $current, Closure $people): array
+    public static function apply(array $input, SeatingPlan $current, Closure $people, ?Closure $source = null): array
     {
         $seatOrganizers = ($input[self::FIELD_SEAT_ORGANIZERS] ?? '') === '1';
         $userIds = $people($seatOrganizers);
         $operation = $input[self::FIELD_OPERATION] ?? self::SAVE;
+
+        if ($operation === self::COPY) {
+            $projectId = $input[self::FIELD_COPY_PROJECT] ?? '';
+            $plan = \is_string($projectId) && \ctype_digit($projectId) && $source !== null
+                ? $source((int) $projectId) : null;
+            if ($plan === null) {
+                return [$current, [\__('Choose a project whose seating can be taken over.', 'orchestra-seating')]];
+            }
+            $plan = $current->with(seatOrganizers: $seatOrganizers)->takenOverFrom($plan, $userIds);
+            if ($plan->seats === []) {
+                return [$current, [\__('Nobody who is seated there takes part in this project.', 'orchestra-seating')]];
+            }
+
+            return [$plan, []];
+        }
 
         $grid = $current->grid;
         $submitted = \is_array($input[self::FIELD_SEATS] ?? null) ? $input[self::FIELD_SEATS] : [];

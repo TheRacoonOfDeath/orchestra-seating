@@ -71,7 +71,15 @@ projects, participation, program and assignments through `ProjectsService`, memb
   row move one seat towards it (to the right if both sides are equally near); nobody changes
   rows. If the row is full, a column is added at the right and the people right of the spot move
   one seat to the right.
-- New projects start empty; the seating of another project cannot be imported.
+- **Taking over another seating** (since 0.17): new projects start empty. "Take over the seating
+  of another project" in the editor lists every other project with a saved seating, newest first,
+  except completed projects whose last day (`Project::lastDay()`) is more than a year ago. Taking
+  one over asks first and replaces the seating: the people who are seated there and take part
+  here keep their places, rows and columns in which none of them sits are removed, and everyone
+  else waits in "Not seated". In every piece of both programs they also get the part they had
+  there, with the rules of the voices above (`ProjectsService::setPart()`); people without a part
+  there keep theirs, and pieces only in this project are left alone. When the voices cannot be
+  changed (e.g. a draft), only the seats are taken over and the notice says so.
 - **No master seating** (since 0.16): until 0.15 a Seating area `[orchestra_seating]` held a
   standing seating of all members (project ID 0) that a project could take over with "Apply master
   seating". The conductors did not find it useful, so it was removed; updating deletes the saved
@@ -100,8 +108,9 @@ The seating of completed projects cannot be changed.
 The editor of a project posts to `admin-post.php?action=orchestra_seating_save` with a nonce per
 project. Every button submits all seats, so changes are never lost; `op` says which one: `save`,
 `clear`, `insert_row-N` / `insert_column-N` (in front of row N, left of column N; N = size + 1 adds one at
-the back or right), `delete_row-N` / `delete_column-N`, and `insert_between` with `insert_person`
-(user ID) and `insert_at` (`row-column`: in front of that seat). Each of them reloads the page. The form contains one select per person (`seat[userId]` = `row-column`); without JavaScript
+the back or right), `delete_row-N` / `delete_column-N`, `insert_between` with `insert_person`
+(user ID) and `insert_at` (`row-column`: in front of that seat), and `copy` with `copy_project`
+(the project whose seating is taken over; the server accepts only the projects of the list). Each of them reloads the page. The form contains one select per person (`seat[userId]` = `row-column`); without JavaScript
 these are the editor. With JavaScript (`assets/seating.js`) they are hidden and kept in sync with
 the grid:
 

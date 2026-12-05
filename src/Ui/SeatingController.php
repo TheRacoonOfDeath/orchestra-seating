@@ -10,6 +10,7 @@ use Orchestra\Core\Ui\Redirect;
 use Orchestra\Projects\Project\ProjectStatus;
 use Orchestra\Projects\ProjectsService;
 use Orchestra\Seating\Capabilities;
+use Orchestra\Seating\Seating\Seat;
 use Orchestra\Seating\Seating\SeatingInput;
 use Orchestra\Seating\Seating\SeatingPlan;
 use Orchestra\Seating\Seating\SeatingService;
@@ -58,10 +59,15 @@ final class SeatingController
         }
 
         $input = \wp_unslash($_POST);
+        $sources = [];
+        foreach ($this->seating->copySources($project) as $source) {
+            $sources[$source->id] = $source;
+        }
         [$plan, $errors] = SeatingInput::apply(
             $input,
             $this->seating->plan($project),
-            fn (bool $seatOrganizers): array => $this->seating->peopleIds($project->id, $seatOrganizers)
+            fn (bool $seatOrganizers): array => $this->seating->peopleIds($project->id, $seatOrganizers),
+            fn (int $sourceId): ?SeatingPlan => isset($sources[$sourceId]) ? $this->seating->savedPlan($sourceId) : null
         );
         if ($errors !== []) {
             Notices::errors($errors);
@@ -71,7 +77,8 @@ final class SeatingController
         $this->seating->save($plan);
         $operation = $input[SeatingInput::FIELD_OPERATION] ?? SeatingInput::SAVE;
         $changes = [];
-        if ($this->seating->voicesEditable($project)) {
+        $voicesEditable = $this->seating->voicesEditable($project);
+        if ($voicesEditable) {
             $changes = SeatingInput::voiceChanges(
                 $input,
                 $this->seating->peopleIds($project->id, $plan->seatOrganizers),
@@ -79,7 +86,26 @@ final class SeatingController
             );
             Notices::errors($this->seating->changeVoices($project, $changes, \get_current_user_id()));
         }
-        if ($operation === SeatingInput::VOICES) {
+        if ($operation === SeatingInput::COPY) {
+            $sourceId = $input[SeatingInput::FIELD_COPY_PROJECT] ?? '';
+            $source = $sources[\absint(\is_string($sourceId) ? $sourceId : 0)] ?? null;
+            $message = \sprintf(
+                /* translators: %s: project title */
+                \__('The seating of %s has been taken over.', 'orchestra-seating'),
+                $source->title ?? ''
+            );
+            if ($source !== null && $voicesEditable) {
+                $seated = \array_map(static fn (Seat $seat): int => $seat->userId, $plan->seats);
+                Notices::errors($this->seating->changeVoices(
+                    $project,
+                    $this->seating->copiedVoices($source->id, $project->id, $seated),
+                    \get_current_user_id()
+                ));
+            } else {
+                $message .= ' ' . \__('The voices were not changed.', 'orchestra-seating');
+            }
+            Notices::success($message);
+        } elseif ($operation === SeatingInput::VOICES) {
             if ($changes !== []) {
                 Notices::success(\__('The voice has been changed.', 'orchestra-seating'));
             }

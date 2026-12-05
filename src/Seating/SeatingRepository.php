@@ -46,6 +46,20 @@ final class SeatingRepository
         );
     }
 
+    /**
+     * @return list<int> the projects whose seating has been saved
+     */
+    public function savedProjectIds(): array
+    {
+        return \array_map(
+            static fn (array $row): int => Row::int($row, 'project_id'),
+            Row::all($this->wpdb->get_results(
+                $this->wpdb->prepare('SELECT project_id FROM %i', $this->schema->plansTable()),
+                ARRAY_A
+            ))
+        );
+    }
+
     public function save(SeatingPlan $plan): void
     {
         $this->wpdb->replace($this->schema->plansTable(), [

@@ -399,6 +399,50 @@ save(conductor, placement, organizers=True)
 _, page = conductor.get(TAB)
 check("Olga" in tray(page), "organizers are seated again when switched on")
 
+# --- Taking over another seating ----------------------------------------------------------------
+_, page = conductor.get(TAB)
+check('name="copy_project"' not in page, "without other seatings there is nothing to take over")
+# Autumn Concert (completed, without dates): Mia front left, Max back right, Sam does not take part
+# here; in Pirates of the Caribbean Mia played Horn 2 and Max Horn 1. Winter Concert was completed
+# two years ago.
+OLD = int(wp_eval('$id = wp_insert_post(["post_type" => "orchestra_project", "post_status" => "publish",'
+                  ' "post_title" => "Winter Concert"]); update_post_meta($id, "orchestra_projects_status", "completed");'
+                  ' update_post_meta($id, "orchestra_projects_start_date", "2024-12-01");'
+                  ' update_post_meta($id, "orchestra_projects_end_date", "2024-12-01"); echo $id;'))
+wp_eval('global $wpdb; $s = new Orchestra\\Projects\\Database\\Schema($wpdb);'
+        f' (new Orchestra\\Projects\\Program\\ProgramRepository($wpdb, $s))->add({AUTUMN}, {PIRATES});'
+        ' $r = new Orchestra\\Projects\\Assignment\\AssignmentRepository($wpdb, $s);'
+        f' $r->insert({AUTUMN}, {PIRATES}, {HORN2}, {ids["mia"]}, 1); $r->insert({AUTUMN}, {PIRATES}, {HORN1}, {ids["max"]}, 1);'
+        f' foreach ([{AUTUMN}, {OLD}] as $p) {{ $wpdb->insert("{{$wpdb->prefix}}orchestra_seating_plans", ["project_id" => $p,'
+        ' "grid_rows" => 3, "grid_columns" => 3, "seat_organizers" => 1, "updated_at" => "2026-01-01 00:00:00"]); }'
+        f' foreach ([[{ids["mia"]}, 1, 1], [{ids["sam"]}, 2, 2], [{ids["max"]}, 3, 3]] as [$u, $row, $column]) {{'
+        f' $wpdb->insert("{{$wpdb->prefix}}orchestra_seating_seats", ["project_id" => {AUTUMN}, "user_id" => $u,'
+        ' "seat_row" => $row, "seat_column" => $column]); }')
+_, page = conductor.get(TAB)
+select = re.search(r'<select[^>]*name="copy_project"[^>]*>.*?</select>', page, flags=re.S)
+options = re.findall(r'<option value="(\d+)"', select.group(0)) if select else []
+check(options == [str(AUTUMN)], f"other projects with a seating are offered, not those completed over a year ago: {options}")
+check(re.search(r'value="copy"[^>]*data-orchestra-confirm=', page) is not None, "taking over a seating asks first")
+_, page = save(conductor, placement, op="copy", extra={"copy_project": str(AUTUMN)})
+check("The seating of Autumn Concert has been taken over." in text(page) and cells(page) == 4
+      and seats() == {"mia": "1-1", "max": "2-2"} and all(n in tray(page) for n in ["Olga", "Lena-Marie"]),
+      f"the people of both projects keep their places without empty rows and columns, the others are not seated: {seats()}")
+check(parts_in(PIRATES) == {"mia": HORN2, "max": HORN1}, "they get their voices from the other project")
+_, page = save(conductor, seats(), op="copy", extra={"copy_project": str(OLD)})
+check("Choose a project whose seating can be taken over." in text(page) and seats() == {"mia": "1-1", "max": "2-2"},
+      "seatings that are not offered cannot be taken over")
+_, page = save(mia, seats(), op="copy", extra={"copy_project": str(AUTUMN)})
+check(seats() == {"mia": "1-1", "max": "2-2"}, "members cannot take over a seating")
+wp("post", "delete", str(OLD), "--force")
+wp_eval(f'global $wpdb; foreach ([{PROJECT}, {AUTUMN}] as $p) {{'
+        ' $wpdb->delete("{$wpdb->prefix}orchestra_seating_plans", ["project_id" => $p]);'
+        ' $wpdb->delete("{$wpdb->prefix}orchestra_seating_seats", ["project_id" => $p]); }')
+save(conductor, placement, op="voices", extra={
+    f"voice[{PIRATES}][{ids['mia']}]": str(HORN1), f"voice_was[{PIRATES}][{ids['mia']}]": str(HORN2),
+    f"voice[{PIRATES}][{ids['max']}]": str(HORN2), f"voice_was[{PIRATES}][{ids['max']}]": str(HORN1),
+})
+check(seats() == placement and parts_in(PIRATES) == {"mia": HORN1, "max": HORN2}, "the seating is arranged again")
+
 # --- No master seating (removed in 0.16) -----------------------------------------------------
 _, page = conductor.get(TAB)
 check('value="apply_master"' not in page and "master seating" not in text(page).lower(),

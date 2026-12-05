@@ -91,6 +91,40 @@ final class SeatingPlan
     }
 
     /**
+     * The seating of another project for the people of this one: everyone who is seated there keeps
+     * their place, nobody moves closer to anyone. Only rows and columns in which none of them sits
+     * are removed. People who are not seated there are not seated.
+     *
+     * @param list<int> $userIds The people to seat
+     */
+    public function takenOverFrom(self $source, array $userIds): self
+    {
+        $kept = \array_values(\array_filter(
+            $source->seats,
+            static fn (Seat $seat): bool => \in_array($seat->userId, $userIds, true)
+        ));
+        // The rows and columns somebody sits in, numbered from 1 again.
+        $rows = \array_values(\array_unique(\array_map(static fn (Seat $seat): int => $seat->row, $kept)));
+        $columns = \array_values(\array_unique(\array_map(static fn (Seat $seat): int => $seat->column, $kept)));
+        \sort($rows);
+        \sort($columns);
+        $rowIndex = \array_flip($rows);
+        $columnIndex = \array_flip($columns);
+
+        $seats = \array_map(
+            static fn (Seat $seat): Seat => new Seat(
+                $seat->userId,
+                $rowIndex[$seat->row] + 1,
+                $columnIndex[$seat->column] + 1
+            ),
+            $kept
+        );
+        \usort($seats, static fn (Seat $a, Seat $b): int => [$a->row, $a->column] <=> [$b->row, $b->column]);
+
+        return $this->with(grid: new GridSize(\max(1, \count($rows)), \max(1, \count($columns))), seats: $seats);
+    }
+
+    /**
      * Adds a row in front of the given row (rows + 1 adds one at the back); the rows from there on
      * move one back.
      */

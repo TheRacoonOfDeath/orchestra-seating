@@ -29,6 +29,9 @@ Part of the Orchestra plugin suite. Requires
 - The grid starts with a seat for everyone; "+" and "×" buttons around the grid insert and delete
   rows and columns anywhere, and people on a deleted row or column are no longer seated
 - Dropping a person on the edge of a seat puts them between two people; the others move aside
+- The seating of another project can be taken over: the people of both projects keep their places
+  and get their voices in the pieces both programs share; completed projects older than a year are
+  not offered
 - Rows are labelled A, B, … from the front, columns 1, 2, … from the left
 - Conductors and organizers download the seating as a PDF with names (with orchestra-core 0.8 or
   later)

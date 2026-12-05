@@ -106,6 +106,47 @@ final class SeatingInputTest extends TestCase
         $this->assertSame([], $this->apply(['op' => 'clear', 'seat' => [1 => '1-1']])[0]->seats);
     }
 
+    public function testTakesOverTheSeatingOfAnotherProject(): void
+    {
+        $seats = [new Seat(2, 1, 1), new Seat(3, 3, 3), new Seat(8, 2, 2)];
+        $source = new SeatingPlan(5, new GridSize(3, 3), true, $seats, true);
+        $sources = static fn (int $projectId): ?SeatingPlan => $projectId === 5 ? $source : null;
+
+        [$plan, $errors] = SeatingInput::apply(
+            ['op' => 'copy', 'copy_project' => '5', 'seat_organizers' => '1', 'seat' => [1 => '1-1']],
+            $this->plan,
+            static fn (): array => [1, 2, 3],
+            $sources
+        );
+
+        $this->assertSame([], $errors);
+        $this->assertSame([[2, 1, 1], [3, 2, 2]], self::seats($plan), 'only people of this project');
+        $this->assertSame([2, 2], self::gridSize($plan));
+        $this->assertSame(9, $plan->projectId);
+    }
+
+    public function testRefusesToTakeOverAnUnknownSeating(): void
+    {
+        $people = static fn (): array => [1, 2, 3];
+        $copy = fn (string $projectId, ?\Closure $sources): array => SeatingInput::apply(
+            ['op' => 'copy', 'copy_project' => $projectId],
+            $this->plan,
+            $people,
+            $sources
+        );
+        $unknown = static fn (int $projectId): ?SeatingPlan => null;
+        $error = [$this->plan, ['Choose a project whose seating can be taken over.']];
+
+        $this->assertSame($error, $copy('5', $unknown));
+        $this->assertSame($error, $copy('x', $unknown));
+        $this->assertSame($error, $copy('5', null));
+
+        $outsider = new SeatingPlan(5, new GridSize(1, 1), true, [new Seat(8, 1, 1)], true);
+        $nobody = static fn (int $projectId): ?SeatingPlan => $outsider;
+        $error = [$this->plan, ['Nobody who is seated there takes part in this project.']];
+        $this->assertSame($error, $copy('5', $nobody));
+    }
+
     public function testVoiceChangesOnlyContainChangedSelects(): void
     {
         $input = [

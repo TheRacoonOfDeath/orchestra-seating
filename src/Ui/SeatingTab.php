@@ -194,7 +194,7 @@ final class SeatingTab
         $settings = '<div class="orchestra-row"><label class="orchestra-checkbox"><input type="checkbox" name="'
             . SeatingInput::FIELD_SEAT_ORGANIZERS . '" value="1"' . \checked($plan->seatOrganizers, true, false)
             . ' data-seating-autosave> <span>' . \esc_html__('Seat organizers', 'orchestra-seating')
-            . '</span></label></div>';
+            . '</span></label></div>' . $this->copy($project);
 
         return SeatingEditor::form(
             SeatingController::ACTION,
@@ -210,5 +210,41 @@ final class SeatingTab
             $this->seating->voicesEditable($project) ? $this->seating->voiceChoices($project->id) : [],
             $this->seating->voicesEditable($project) ? $this->seating->playedParts($project->id) : []
         );
+    }
+
+    /**
+     * Takes over the seating of another project: a select of the projects with a saved seating and
+     * a button that asks first. Choosing a project alone changes nothing.
+     */
+    private function copy(Project $project): string
+    {
+        $sources = $this->seating->copySources($project);
+        if ($sources === []) {
+            return '';
+        }
+
+        $options = '';
+        foreach ($sources as $source) {
+            $options .= '<option value="' . $source->id . '">' . \esc_html(\sprintf(
+                /* translators: 1: project title, 2: its status */
+                \__('%1$s (%2$s)', 'orchestra-seating'),
+                $source->title,
+                $source->status->label()
+            )) . '</option>';
+        }
+        $id = 'orchestra-seating-copy-' . $project->id;
+
+        return '<div class="orchestra-seating__copy">' . Html::field(
+            $id,
+            \__('Take over the seating of another project', 'orchestra-seating'),
+            '<select id="' . \esc_attr($id) . '" name="' . SeatingInput::FIELD_COPY_PROJECT . '"'
+                . ' data-orchestra-no-unsaved>' . $options . '</select>'
+        ) . '<button type="submit" class="orchestra-button small" name="' . SeatingInput::FIELD_OPERATION
+            . '" value="' . SeatingInput::COPY . '" data-orchestra-confirm="' . \esc_attr__(
+                'Replace the current seating with the seating of the chosen project? Only people who take part'
+                    . ' in both projects are seated, and they get their voices from it in the pieces both programs'
+                    . ' share. Everyone else is not seated.',
+                'orchestra-seating'
+            ) . '">' . \esc_html__('Take over seating', 'orchestra-seating') . '</button></div>';
     }
 }
