@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-seating\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-16 13:59+0100\n"
+"POT-Creation-Date: 2026-12-05 14:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/Export/SeatingPdf.php:65 src/Ui/SeatingEditor.php:266
+#: src/Export/SeatingPdf.php:65 src/Ui/SeatingEditor.php:269
 msgid "Conductor"
 msgstr ""
 
@@ -76,7 +76,7 @@ msgstr ""
 msgid "Row"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:110 src/Ui/SeatingEditor.php:112
+#: src/Privacy/PersonalData.php:110 src/Ui/SeatingEditor.php:115
 msgid "Seat"
 msgstr ""
 
@@ -157,7 +157,7 @@ msgstr ""
 msgid "%1$s of %2$d people seated. Conductors are not seated."
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:91 src/Ui/SeatingEditor.php:433
+#: src/Ui/SeatingEditor.php:91 src/Ui/SeatingEditor.php:436
 msgid "Not seated"
 msgstr ""
 
@@ -174,82 +174,86 @@ msgid ""
 "them. Changes are only saved with \"Save seating\"."
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:112
+#: src/Ui/SeatingEditor.php:104
+msgid "How to place people"
+msgstr ""
+
+#: src/Ui/SeatingEditor.php:115
 msgid "Person"
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:124
+#: src/Ui/SeatingEditor.php:127
 msgid "Save seating"
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:132
+#: src/Ui/SeatingEditor.php:135
 msgid "Remove everyone from their seats?"
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:133
+#: src/Ui/SeatingEditor.php:136
 msgid "Clear seating"
 msgstr ""
 
 #. translators: %d: seat number
-#: src/Ui/SeatingEditor.php:177
+#: src/Ui/SeatingEditor.php:180
 #, php-format
 msgid "Add a column left of seat %d"
 msgstr ""
 
 #. translators: %d: seat number
-#: src/Ui/SeatingEditor.php:182
+#: src/Ui/SeatingEditor.php:185
 #, php-format
 msgid "Delete column %d"
 msgstr ""
 
 #. translators: %d: seat number
-#: src/Ui/SeatingEditor.php:192
+#: src/Ui/SeatingEditor.php:195
 #, php-format
 msgid "Add a column right of seat %d"
 msgstr ""
 
 #. translators: %s: row letter
-#: src/Ui/SeatingEditor.php:212
+#: src/Ui/SeatingEditor.php:215
 #, php-format
 msgid "Add a row behind row %s"
 msgstr ""
 
 #. translators: %s: row letter
-#: src/Ui/SeatingEditor.php:219
+#: src/Ui/SeatingEditor.php:222
 #, php-format
 msgid "Delete row %s"
 msgstr ""
 
 #. translators: %s: row letter
-#: src/Ui/SeatingEditor.php:224
+#: src/Ui/SeatingEditor.php:227
 #, php-format
 msgid "Add a row in front of row %s"
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:268
+#: src/Ui/SeatingEditor.php:271
 msgid "Swipe or scroll sideways to see all seats."
 msgstr ""
 
 #. translators: %s: e.g. "Delete row C"
-#: src/Ui/SeatingEditor.php:306
+#: src/Ui/SeatingEditor.php:309
 #, php-format
 msgid "%s? The people on it will not be seated."
 msgstr ""
 
 #. translators: 1: name, 2: piece title
-#: src/Ui/SeatingEditor.php:414
+#: src/Ui/SeatingEditor.php:417
 #, php-format
 msgid "Voice of %1$s in %2$s"
 msgstr ""
 
 #. translators: %s: name
-#: src/Ui/SeatingEditor.php:446
+#: src/Ui/SeatingEditor.php:449
 #, php-format
 msgid "Seat of %s"
 msgstr ""
 
 #. translators: 1: row letter, A at the front, 2: seat number, counted from the left
-#: src/Ui/SeatingEditor.php:454
+#: src/Ui/SeatingEditor.php:457
 #, php-format
 msgid "Row %1$s, seat %2$d"
 msgstr ""

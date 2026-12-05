@@ -93,13 +93,16 @@ final class SeatingEditor
         foreach ($unseated as $person) {
             $html .= self::person($person, true, $pieces, $pieceId, $voiceChoices, $played);
         }
-        $html .= '</div><p class="orchestra-muted orchestra-seating__hint">' . \esc_html__(
+        $hint = \esc_html__(
             'Drag people onto the seats or back here. Dropping on a taken seat swaps the two; dropping on the'
                 . ' left or right edge of a seat puts the person between two people, and the others move aside.'
                 . ' With the keyboard: Enter picks a person up, the arrow keys choose a seat, Enter places them,'
                 . ' Delete unseats them. Changes are only saved with "Save seating".',
             'orchestra-seating'
-        ) . '</p></section>';
+        );
+        $html .= '</div><details class="orchestra-disclosure orchestra-seating__hint"><summary>'
+            . \esc_html__('How to place people', 'orchestra-seating') . '</summary><p class="orchestra-muted">'
+            . $hint . '</p></details></section>';
 
         $html .= '<div class="orchestra-card orchestra-stack">' . $voices
             . self::grid($plan, $people, true, $pieces, $pieceId, $voiceChoices, $played) . '</div>'
