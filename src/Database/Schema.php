@@ -12,7 +12,7 @@ use wpdb;
 final class Schema
 {
     /** Increase whenever a table definition changes; dbDelta() applies the difference. */
-    public const VERSION = 2;
+    public const VERSION = 3;
 
     public const OPTION_VERSION = 'orchestra_seating_schema_version';
 
@@ -70,6 +70,10 @@ final class Schema
         if ($pieceColumn !== null) {
             $this->wpdb->query("ALTER TABLE {$this->plansTable()} DROP COLUMN piece_id");
         }
+
+        // Version 3: the master seating (project ID 0) was removed.
+        $this->wpdb->delete($this->seatsTable(), ['project_id' => 0], ['%d']);
+        $this->wpdb->delete($this->plansTable(), ['project_id' => 0], ['%d']);
 
         \update_option(self::OPTION_VERSION, self::VERSION, true);
     }

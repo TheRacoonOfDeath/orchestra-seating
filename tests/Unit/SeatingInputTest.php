@@ -36,38 +36,6 @@ final class SeatingInputTest extends TestCase
         $this->assertSame($this->plan, $plan);
     }
 
-    public function testAppliesTheMasterSeating(): void
-    {
-        $master = new SeatingPlan(SeatingPlan::MASTER, new GridSize(2, 5), true, [
-            new Seat(1, 2, 5),
-            new Seat(2, 2, 2),
-            new Seat(4, 1, 3), // does not take part
-        ], true);
-        $input = ['op' => 'apply_master', 'seat' => [1 => '2-2']];
-        [$plan, $errors] = $this->apply($input, static fn (): SeatingPlan => $master);
-
-        $this->assertSame([], $errors);
-        $this->assertSame(9, $plan->projectId);
-        $this->assertSame([[2, 1, 1], [1, 1, 2]], self::seats($plan), 'the submitted seats are replaced');
-        $this->assertSame([1, 2], self::gridSize($plan));
-        $this->assertSame([3], $plan->unseated([1, 2, 3]));
-    }
-
-    public function testAppliesOnlyAMasterSeatingWithSomeoneWhoTakesPart(): void
-    {
-        $this->assertSame(['There is no master seating yet.'], $this->apply(['op' => 'apply_master'])[1]);
-        $this->assertSame(
-            ['There is no master seating yet.'],
-            SeatingInput::apply(['op' => 'apply_master'], $this->plan, static fn (): array => [1], null)[1],
-            'not in the editor of the master seating'
-        );
-        $master = new SeatingPlan(SeatingPlan::MASTER, new GridSize(1, 4), true, [new Seat(4, 1, 1)], true);
-        [$plan, $errors] = $this->apply(['op' => 'apply_master'], static fn (): SeatingPlan => $master);
-
-        $this->assertSame(['Nobody in the master seating takes part.'], $errors);
-        $this->assertSame($this->plan, $plan);
-    }
-
     public function testInsertsAndDeletesRowsAndColumns(): void
     {
         [$plan] = $this->apply(['op' => 'insert_row-1', 'seat' => [1 => '1-1', 2 => '2-3']]);
@@ -171,18 +139,16 @@ final class SeatingInputTest extends TestCase
 
     /**
      * @param array<string, mixed> $input
-     * @param (\Closure(): ?SeatingPlan)|null $master
      * @return array{SeatingPlan, list<string>}
      */
-    private function apply(array $input, ?\Closure $master = null): array
+    private function apply(array $input): array
     {
         $people = static fn (): array => [1, 2, 3];
 
         return SeatingInput::apply(
             $input + ['seat_organizers' => '1'],
             $this->plan,
-            $people,
-            $master ?? static fn (): ?SeatingPlan => null
+            $people
         );
     }
 

@@ -102,9 +102,7 @@ final class PersonalData
                 'data' => [
                     [
                         'name' => \__('Project', 'orchestra-seating'),
-                        'value' => $seat['project_id'] === SeatingPlan::MASTER
-                            ? \__('Master seating', 'orchestra-seating')
-                            : $this->projects->project($seat['project_id'])->title ?? '#' . $seat['project_id'],
+                        'value' => $this->projects->project($seat['project_id'])->title ?? '#' . $seat['project_id'],
                     ],
                     ['name' => \__('Row', 'orchestra-seating'), 'value' => Seat::rowName($seat['row'])],
                     ['name' => \__('Seat', 'orchestra-seating'), 'value' => (string) $seat['column']],

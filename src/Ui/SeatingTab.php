@@ -6,7 +6,6 @@ namespace Orchestra\Seating\Ui;
 
 use Orchestra\Core\Ui\Form;
 use Orchestra\Core\Ui\Html;
-use Orchestra\Core\Ui\Pages;
 use Orchestra\Projects\Project\Project;
 use Orchestra\Projects\Project\ProjectStatus;
 use Orchestra\Projects\ProjectsService;
@@ -195,7 +194,7 @@ final class SeatingTab
         $settings = '<div class="orchestra-row"><label class="orchestra-checkbox"><input type="checkbox" name="'
             . SeatingInput::FIELD_SEAT_ORGANIZERS . '" value="1"' . \checked($plan->seatOrganizers, true, false)
             . ' data-seating-autosave> <span>' . \esc_html__('Seat organizers', 'orchestra-seating')
-            . '</span></label></div>' . $this->master();
+            . '</span></label></div>';
 
         return SeatingEditor::form(
             SeatingController::ACTION,
@@ -211,27 +210,5 @@ final class SeatingTab
             $this->seating->voicesEditable($project) ? $this->seating->voiceChoices($project->id) : [],
             $this->seating->voicesEditable($project) ? $this->seating->playedParts($project->id) : []
         );
-    }
-
-    /**
-     * Takes over the master seating, and links to it.
-     */
-    private function master(): string
-    {
-        $url = Pages::url(MasterShortcode::TAG);
-        $link = $url === null ? '' : Form::link($url, \__('Edit master seating', 'orchestra-seating'), 'small');
-        if ($this->seating->savedMaster() === null) {
-            return '<div class="orchestra-actions"><span class="orchestra-muted">'
-                . \esc_html__('There is no master seating yet.', 'orchestra-seating') . '</span>' . $link . '</div>';
-        }
-
-        return '<div class="orchestra-actions"><button type="submit" class="orchestra-button small" name="'
-            . SeatingInput::FIELD_OPERATION . '" value="' . SeatingInput::APPLY_MASTER . '" data-orchestra-confirm="'
-            . \esc_attr__(
-                'Replace the current seating with the master seating? Everyone keeps their place; rows and'
-                    . ' columns in which nobody sits are removed, and people who are not in the master seating are'
-                    . ' not seated.',
-                'orchestra-seating'
-            ) . '">' . \esc_html__('Apply master seating', 'orchestra-seating') . '</button>' . $link . '</div>';
     }
 }

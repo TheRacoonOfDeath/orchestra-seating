@@ -2,9 +2,7 @@
 
 orchestra-seating plans who sits where in a project. It owns the seating data and adds a
 **Seating** tab to the project page of orchestra-projects, with the tab filters of
-orchestra-projects 0.14 (`ProjectsService::TABS_FILTER`, `TAB_CONTENT_FILTER`). It also adds the
-**Seating** area `[orchestra_seating]` (menu item at position 50, for conductors and organizers)
-with the **master seating**, the standing seating of the orchestra that projects start from. It reads
+orchestra-projects 0.14 (`ProjectsService::TABS_FILTER`, `TAB_CONTENT_FILTER`). It reads
 projects, participation, program and assignments through `ProjectsService`, members through
 `MembersService` and parts through `LibraryService`, never their tables.
 
@@ -71,17 +69,11 @@ projects, participation, program and assignments through `ProjectsService`, memb
   row move one seat towards it (to the right if both sides are equally near); nobody changes
   rows. If the row is full, a column is added at the right and the people right of the spot move
   one seat to the right.
-- **Master seating:** one seating (project ID 0) of every active member, librarian and organizer, edited in
-  the Seating area with the same editor as a project, without voices (and so without the lines
-  around the sections), without the organizers switch and without PDF. People who become inactive or lose the role leave it; new members wait
-  in "Not seated".
-- **Applying the master seating:** in a project, "Apply master seating" seats the people of the
-  project (respecting "Seat organizers") on their place of the saved master seating. Nobody moves
-  closer to anyone: only rows and columns in which none of them sits are removed, so the gaps of
-  people who do not take part stay (until 0.15 every row was closed up to the left). People who
-  are not in the master seating are not seated. It replaces
-  the current seating and is saved right away; later changes of the master seating do not change
-  the project. New projects start empty; the seating of another project cannot be imported.
+- New projects start empty; the seating of another project cannot be imported.
+- **No master seating** (since 0.16): until 0.15 a Seating area `[orchestra_seating]` held a
+  standing seating of all members (project ID 0) that a project could take over with "Apply master
+  seating". The conductors did not find it useful, so it was removed; updating deletes the saved
+  master seating (schema version 3).
 - **People who no longer take part** (declined, inactive, organizers switched off, deleted) are
   not shown, and their seats are dropped the next time the seating is saved. The seating of a
   completed project is not saved again, so such seats stay there, hidden, until the account is
@@ -97,16 +89,15 @@ Members see the seating only once the parts are assigned (status "Parts assigned
 of orchestra-projects 0.28, `ProjectStatus::assignmentsVisibleToMembers()`). Before, the Seating
 tab only says "The seating has not been finished yet." ("Sitzplan noch nicht abgeschlossen").
 With an older orchestra-projects, they see it once it is arranged, as before.
-| `orchestra_seating_plan_manage`: arrange the seating of every project and the master seating, download it as PDF | | ✓ | ✓ | |
+| `orchestra_seating_plan_manage`: arrange the seating of every project, download it as PDF | | ✓ | ✓ | |
 
 The seating of completed projects cannot be changed.
 
 ## Editing
 
 The editor of a project posts to `admin-post.php?action=orchestra_seating_save` with a nonce per
-project, the master seating to `admin-post.php?action=orchestra_seating_master_save`. Every button
-submits all seats, so changes are never lost; `op` says which one: `save`, `clear`, `apply_master`,
-`insert_row-N` / `insert_column-N` (in front of row N, left of column N; N = size + 1 adds one at
+project. Every button submits all seats, so changes are never lost; `op` says which one: `save`,
+`clear`, `insert_row-N` / `insert_column-N` (in front of row N, left of column N; N = size + 1 adds one at
 the back or right), `delete_row-N` / `delete_column-N`, and `insert_between` with `insert_person`
 (user ID) and `insert_at` (`row-column`: in front of that seat). Each of them reloads the page. The form contains one select per person (`seat[userId]` = `row-column`); without JavaScript
 these are the editor. With JavaScript (`assets/seating.js`) they are hidden and kept in sync with
@@ -155,15 +146,15 @@ the editor must be saved before they appear in the PDF.
 
 | Table | Content |
 |---|---|
-| `{prefix}orchestra_seating_plans` | per project (`project_id` 0: the master seating): `grid_rows`, `grid_columns`, `seat_organizers`, `updated_at` |
+| `{prefix}orchestra_seating_plans` | per project: `grid_rows`, `grid_columns`, `seat_organizers`, `updated_at` |
 | `{prefix}orchestra_seating_seats` | `project_id`, `user_id`, `seat_row`, `seat_column`; one seat per person and cell |
 
 The schema version is stored in the option `orchestra_seating_schema_version`. Version 2 dropped
-the column `piece_id` of version 1, when the seating stopped storing a piece.
+the column `piece_id` of version 1, when the seating stopped storing a piece. Version 3 deletes the
+master seating (`project_id` 0), which was removed in 0.16.
 
 - Deleting a project or a user deletes their seating or seats.
-- **Tools → Export / Erase Personal Data** export and delete a user's seats, in every project and
-  the master seating.
+- **Tools → Export / Erase Personal Data** export and delete a user's seats, in every project.
 - **Settings → Privacy** suggests a text for the privacy policy (since 0.14): the seating is
   visible to all members once the parts are assigned. See also the
   [GDPR documentation of orchestra-core](https://github.com/TheRacoonOfDeath/orchestra-core/blob/main/docs/gdpr.md).

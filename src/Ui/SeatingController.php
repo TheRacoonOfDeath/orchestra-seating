@@ -61,8 +61,7 @@ final class SeatingController
         [$plan, $errors] = SeatingInput::apply(
             $input,
             $this->seating->plan($project),
-            fn (bool $seatOrganizers): array => $this->seating->peopleIds($project->id, $seatOrganizers),
-            fn (): ?SeatingPlan => $this->seating->savedMaster()
+            fn (bool $seatOrganizers): array => $this->seating->peopleIds($project->id, $seatOrganizers)
         );
         if ($errors !== []) {
             Notices::errors($errors);
@@ -86,8 +85,6 @@ final class SeatingController
             }
         } elseif ($operation === SeatingInput::SAVE) {
             Notices::success(\__('The seating has been saved.', 'orchestra-seating'));
-        } elseif ($operation === SeatingInput::APPLY_MASTER) {
-            Notices::success(\__('The master seating has been applied.', 'orchestra-seating'));
         }
         Redirect::back();
     }

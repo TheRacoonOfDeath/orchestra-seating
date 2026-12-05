@@ -114,10 +114,7 @@ def text(page):
 ids = {login: user_id(login) for login in ["admin", "organizer", "conductor", "mia", "max", "mo", "lena", "sam"]}
 PROJECT = SEED["project"]
 AUTUMN = SEED["autumn"]
-PAGES = wp_json('echo json_encode(["projects" => Orchestra\\Core\\Ui\\Pages::url("orchestra_projects"),'
-                ' "seating" => Orchestra\\Core\\Ui\\Pages::url("orchestra_seating")]);')
-PROJECTS = PAGES["projects"].replace(BASE, "")
-MASTER = PAGES["seating"].replace(BASE, "")
+PROJECTS = wp_eval('echo Orchestra\\Core\\Ui\\Pages::url("orchestra_projects");').replace(BASE, "")
 TAB = f"{PROJECTS}&orchestra_project={PROJECT}&orchestra_tab=seating"
 OVERVIEW = f"{PROJECTS}&orchestra_project={PROJECT}"
 
@@ -154,19 +151,6 @@ def save(session, placement, op="save", organizers=True, page=None, extra=None):
     return session.post("/wp-admin/admin-post.php", data)
 
 
-def save_master(session, placement, op="save"):
-    """Submits the form of the master seating like a browser."""
-    _, page = session.get(MASTER)
-    form = form_of(page, "orchestra_seating_master_save")
-    data = {
-        "action": "orchestra_seating_master_save", "op": op,
-        "_wpnonce": field(form, "_wpnonce") or "missing", "redirect_to": field(form, "redirect_to") or MASTER,
-    }
-    for user in re.findall(r'name="seat\[(\d+)\]"', form):
-        login = next((k for k, v in ids.items() if v == int(user)), "")
-        data[f"seat[{user}]"] = placement.get(login, "")
-    return session.post("/wp-admin/admin-post.php", data)
-
 
 def cells(page):
     return len(re.findall(r"data-seating-cell=", page))
@@ -202,7 +186,7 @@ old = wp_json('global $wpdb; $wpdb->query("ALTER TABLE {$wpdb->prefix}orchestra_
 check("piece_id" in old, "the seating of version 1 has a piece")
 columns = wp_json('global $wpdb; echo json_encode([$wpdb->get_col("SHOW COLUMNS FROM {$wpdb->prefix}orchestra_seating_plans"),'
                   ' (int) get_option("orchestra_seating_schema_version")]);')
-check("piece_id" not in columns[0] and columns[1] == 2, "updating drops the piece of the seating")
+check("piece_id" not in columns[0] and columns[1] == 3, "updating drops the piece of the seating")
 
 # --- Capabilities and tab ---------------------------------------------------------------------
 caps = wp_json('echo json_encode(array_map(fn ($r) => array_keys(array_filter(get_role($r)->capabilities)),'
@@ -415,48 +399,29 @@ save(conductor, placement, organizers=True)
 _, page = conductor.get(TAB)
 check("Olga" in tray(page), "organizers are seated again when switched on")
 
-# --- Master seating ---------------------------------------------------------------------------
+# --- No master seating (removed in 0.16) -----------------------------------------------------
 _, page = conductor.get(TAB)
-check("There is no master seating yet." in text(page) and 'value="apply_master"' not in page,
-      "without a master seating there is nothing to apply")
-_, page = save(conductor, placement, op="apply_master")
-check("There is no master seating yet." in text(page) and seats().get("mia") == "1-2", "nothing is applied")
-status, page = mia.get(MASTER)
-check("data-seating-form" not in page and "You are not allowed to arrange the seating." in text(page),
-      "members cannot see the master seating")
+check('value="apply_master"' not in page and "master seating" not in text(page).lower(),
+      "projects no longer offer a master seating")
+
+
 def menu(session):
     nav = re.search(r'<nav class="orchestra-nav".*?</nav>', session.get(PROJECTS)[1], flags=re.S)
     return text(nav.group(0)) if nav else ""
 
 
-check("Seating" not in menu(mia) and "Seating" in menu(conductor),
-      "the Seating area is in the menu of conductors and organizers only")
-_, page = organizer.get(MASTER)
-check("data-seating-form" in page and all(n in tray(page) for n in ["Mia", "Max", "Mo", "Olga", "Lena-Marie"])
-      and "Carl" not in tray(page) and "Sam" not in tray(page) and "data-seating-voice" not in page,
-      "the master seating has every active member and organizer, without voices")
-check(cells(page) == 8, "the master seating starts with a seat for everyone")
-master = {"mo": "1-1", "mia": "1-2", "organizer": "1-3", "max": "1-4", "lena": "2-4"}
-_, page = save_master(organizer, master)
-check("The master seating has been saved." in text(page) and seats(0) == master, "organizers arrange the master seating")
-check("is-line-" not in page, "the master seating has no voices and no lines around the people")
-_, page = save_master(conductor, master, op="insert_column-1")
-check(seats(0)["mo"] == "1-2" and cells(page) == 10, "the master seating has the same editor")
-save_master(conductor, master, op="delete_column-5")
-status, _ = save_master(mia, master)
-check(status == 403 or seats(0) == master, "members cannot change the master seating")
-
-_, page = conductor.get(TAB)
-check('value="apply_master"' in page and "Edit master seating" in page, "projects can apply the master seating")
-_, page = save(conductor, placement, op="apply_master")
-check("The master seating has been applied." in text(page), "the master seating is applied")
-check(seats() == {"mia": "1-1", "organizer": "1-2", "max": "1-3", "lena": "2-3"},
-      "everyone keeps their place, without the people who do not take part and their empty column")
-check(cells(page) == 6, "rows and columns nobody sits in are removed")
-save(conductor, seats(), organizers=False, op="apply_master")
-check(seats() == {"mia": "1-1", "max": "1-2", "lena": "2-2"}, "organizers are left out when switched off")
-save(conductor, seats(), op="apply_master")
-placement = seats()
+check("Seating" not in menu(conductor) and "Seating" not in menu(mia), "there is no Seating area in the menu")
+check(wp_eval('echo shortcode_exists("orchestra_seating") ? "yes" : "no";') == "no",
+      "the shortcode of the master seating is gone")
+wp_eval('global $wpdb; $wpdb->insert("{$wpdb->prefix}orchestra_seating_plans", ["project_id" => 0, "grid_rows" => 1,'
+        ' "grid_columns" => 1, "seat_organizers" => 1, "updated_at" => "2026-01-01 00:00:00"]);'
+        f' $wpdb->insert("{{$wpdb->prefix}}orchestra_seating_seats", ["project_id" => 0, "user_id" => {ids["mia"]},'
+        ' "seat_row" => 1, "seat_column" => 1]); update_option("orchestra_seating_schema_version", 2);')
+wp_eval('(new Orchestra\\Seating\\Database\\Schema($GLOBALS["wpdb"]))->migrateIfOutdated();')
+left = wp_json('global $wpdb; echo json_encode([(int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}orchestra_seating_seats WHERE project_id = 0"),'
+               ' (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}orchestra_seating_plans WHERE project_id = 0")]);')
+check(left == [0, 0] and wp("option", "get", "orchestra_seating_schema_version") == "3",
+      "updating deletes a saved master seating")
 
 # --- Participation changes ----------------------------------------------------------------------
 wp_eval(f'global $wpdb; $wpdb->update("{{$wpdb->prefix}}orchestra_projects_participation", ["status" => "declined"],'
@@ -472,10 +437,8 @@ for login in ["nia", "ole", "pia"]:
     wp_eval(f'global $wpdb; $wpdb->update("{{$wpdb->prefix}}orchestra_projects_participation", ["status" => "accepted"],'
             f' ["project_id" => {PROJECT}, "user_id" => {user_id(login)}]);')
 _, page = conductor.get(TAB)
-check(cells(page) == 6 and all(n in tray(page) for n in ["Nia", "Ole", "Pia"]),
+check(cells(page) == 4 and all(n in tray(page) for n in ["Nia", "Ole", "Pia"]),
       "the grid does not grow when more people accept; they are not seated yet")
-_, page = organizer.get(MASTER)
-check(all(n in tray(page) for n in ["Nia", "Ole", "Pia"]), "new members wait in the master seating too")
 
 # --- wp-admin and completed projects ------------------------------------------------------------
 status, page = admin.get(f"/wp-admin/admin.php?page=orchestra-projects&project={PROJECT}&tab=seating")
@@ -493,13 +456,12 @@ wp("post", "meta", "update", str(PROJECT), "orchestra_projects_status", "open")
 wp("user", "delete", str(ids["lena"]), "--yes")
 check("lena" not in seats(), "deleting a user removes their seat")
 export = wp_json(f'echo json_encode(apply_filters("wp_privacy_personal_data_exporters", [])["orchestra-seating"]["callback"]("mia@example.com"));')
-check(export and len(export["data"]) == 2 and all(item["data"][1]["value"] == "A" for item in export["data"])
-      and "Master seating" in [item["data"][0]["value"] for item in export["data"]],
-      "the seats of the project and the master seating are in the personal data export")
+check(export and len(export["data"]) == 1 and export["data"][0]["data"][1]["value"] == "A",
+      "the seats are in the personal data export")
 wp("post", "delete", str(PROJECT), str(AUTUMN), "--force")
-left = wp_json('global $wpdb; echo json_encode([(int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}orchestra_seating_seats WHERE project_id <> 0"),'
-               ' (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}orchestra_seating_plans WHERE project_id <> 0")]);')
-check(left == [0, 0] and "mia" in seats(0), "deleting the project removes its seating, not the master seating")
+left = wp_json('global $wpdb; echo json_encode([(int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}orchestra_seating_seats "),'
+               ' (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}orchestra_seating_plans")]);')
+check(left == [0, 0], "deleting the projects removes their seating")
 wp("plugin", "deactivate", "orchestra-seating")
 wp("plugin", "uninstall", "orchestra-seating")
 tables = wp_json('global $wpdb; echo json_encode($wpdb->get_col("SHOW TABLES LIKE \'%orchestra_seating%\'"));')

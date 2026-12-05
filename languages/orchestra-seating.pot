@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-seating\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 14:08+0100\n"
+"POT-Creation-Date: 2026-12-05 17:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -27,21 +27,15 @@ msgstr ""
 msgid "Seating: %s"
 msgstr ""
 
-#: src/Export/SeatingPdfController.php:65 src/Ui/MasterController.php:39
-#: src/Ui/SeatingController.php:53
+#: src/Export/SeatingPdfController.php:65 src/Ui/SeatingController.php:53
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: src/Export/SeatingPdfController.php:70 src/Plugin.php:136
-#: src/Ui/SeatingTab.php:54
+#: src/Export/SeatingPdfController.php:70 src/Ui/SeatingTab.php:53
 msgid "Seating"
 msgstr ""
 
-#: src/Plugin.php:137
-msgid "The master seating of all members, which projects start from."
-msgstr ""
-
-#: src/Plugin.php:150
+#: src/Plugin.php:128
 msgid ""
 "Orchestra Seating requires Orchestra Core 0.17, Orchestra Projects 0.14, "
 "Orchestra Library and Orchestra Members to be active."
@@ -68,87 +62,48 @@ msgstr ""
 msgid "Project"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:106 src/Ui/MasterShortcode.php:49
-msgid "Master seating"
-msgstr ""
-
-#: src/Privacy/PersonalData.php:109
+#: src/Privacy/PersonalData.php:107
 msgid "Row"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:110 src/Ui/SeatingEditor.php:115
+#: src/Privacy/PersonalData.php:108 src/Ui/SeatingEditor.php:115
 msgid "Seat"
 msgstr ""
 
-#: src/Seating/SeatingInput.php:65 src/Ui/SeatingTab.php:225
-msgid "There is no master seating yet."
-msgstr ""
-
-#: src/Seating/SeatingInput.php:69
-msgid "Nobody in the master seating takes part."
-msgstr ""
-
-#: src/Seating/SeatingInput.php:87
+#: src/Seating/SeatingInput.php:71
 msgid "A seat is outside the grid."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:91
+#: src/Seating/SeatingInput.php:75
 msgid "Two people cannot sit on the same seat."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:162 src/Seating/SeatingInput.php:172
+#: src/Seating/SeatingInput.php:146 src/Seating/SeatingInput.php:156
 msgid "This row or column does not exist."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:165 src/Seating/SeatingInput.php:204
+#: src/Seating/SeatingInput.php:149 src/Seating/SeatingInput.php:188
 msgid "The grid cannot get any larger."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:175
+#: src/Seating/SeatingInput.php:159
 msgid "The last row or column cannot be deleted."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:199
+#: src/Seating/SeatingInput.php:183
 msgid "The person cannot be seated there."
-msgstr ""
-
-#: src/Ui/MasterController.php:57
-msgid "The master seating has been saved."
-msgstr ""
-
-#: src/Ui/MasterShortcode.php:35
-msgid "Please log in to see the seating."
-msgstr ""
-
-#: src/Ui/MasterShortcode.php:38
-msgid "You are not allowed to arrange the seating."
-msgstr ""
-
-#: src/Ui/MasterShortcode.php:55
-msgid ""
-"The usual seating of every active member and organizer. In a project, "
-"\"Apply master seating\" seats everyone who takes part in their place of the "
-"master seating; rows and columns in which nobody sits are removed."
-msgstr ""
-
-#: src/Ui/MasterShortcode.php:65
-msgid "There are no active members yet."
 msgstr ""
 
 #: src/Ui/SeatingController.php:56
 msgid "The seating of a completed project cannot be changed."
 msgstr ""
 
-#: src/Ui/SeatingController.php:85
+#: src/Ui/SeatingController.php:84
 msgid "The voice has been changed."
 msgstr ""
 
-#: src/Ui/SeatingController.php:88
+#: src/Ui/SeatingController.php:87
 msgid "The seating has been saved."
-msgstr ""
-
-#: src/Ui/SeatingController.php:90
-msgid "The master seating has been applied."
 msgstr ""
 
 #. translators: 1: number of seated people, 2: number of people to seat
@@ -258,51 +213,36 @@ msgstr ""
 msgid "Row %1$s, seat %2$d"
 msgstr ""
 
-#: src/Ui/SeatingTab.php:98
+#: src/Ui/SeatingTab.php:97
 msgid "The seating has not been finished yet."
 msgstr ""
 
-#: src/Ui/SeatingTab.php:136
+#: src/Ui/SeatingTab.php:135
 msgid "Add pieces to the program to show the voices."
 msgstr ""
 
 #. translators: 1: piece title, 2: its position in the program, 3: number of pieces
-#: src/Ui/SeatingTab.php:145
+#: src/Ui/SeatingTab.php:144
 #, php-format
 msgid "Voices in %1$s (%2$d of %3$d)"
 msgstr ""
 
-#: src/Ui/SeatingTab.php:161
+#: src/Ui/SeatingTab.php:160
 msgid "Previous piece"
 msgstr ""
 
-#: src/Ui/SeatingTab.php:164
+#: src/Ui/SeatingTab.php:163
 msgid "Next piece"
 msgstr ""
 
-#: src/Ui/SeatingTab.php:177
+#: src/Ui/SeatingTab.php:176
 msgid "Download PDF"
 msgstr ""
 
-#: src/Ui/SeatingTab.php:197
+#: src/Ui/SeatingTab.php:196
 msgid "Seat organizers"
 msgstr ""
 
-#: src/Ui/SeatingTab.php:210
+#: src/Ui/SeatingTab.php:209
 msgid "Nobody has accepted yet. Everyone who registers can be seated here."
-msgstr ""
-
-#: src/Ui/SeatingTab.php:222
-msgid "Edit master seating"
-msgstr ""
-
-#: src/Ui/SeatingTab.php:231
-msgid ""
-"Replace the current seating with the master seating? Everyone keeps their "
-"place; rows and columns in which nobody sits are removed, and people who are "
-"not in the master seating are not seated."
-msgstr ""
-
-#: src/Ui/SeatingTab.php:235
-msgid "Apply master seating"
 msgstr ""

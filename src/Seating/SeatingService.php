@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Orchestra\Seating\Seating;
 
-use Orchestra\Core\Authorization\Roles;
 use Orchestra\Library\LibraryService;
 use Orchestra\Library\Part\Part;
 use Orchestra\Members\MembersService;
@@ -251,60 +250,20 @@ final class SeatingService
         return $pieces;
     }
 
-    /**
-     * The saved master seating, or a new one with a grid large enough for everyone. Seats of people
-     * who are no longer active members or organizers are left out.
-     */
-    public function masterPlan(): SeatingPlan
-    {
-        $people = $this->masterPeopleIds();
-        $plan = $this->repository->find(SeatingPlan::MASTER)
-            ?? SeatingPlan::initial(SeatingPlan::MASTER, \count($people));
-
-        return $plan->arrangedFor($people);
-    }
-
-    /**
-     * The saved master seating as it was arranged, or null if it has never been saved.
-     */
-    public function savedMaster(): ?SeatingPlan
-    {
-        return $this->repository->find(SeatingPlan::MASTER);
-    }
-
-    /**
-     * @return list<int> the people of the master seating: every active member, librarian and organizer
-     */
-    public function masterPeopleIds(): array
-    {
-        return $this->members->activeMemberIds([Roles::MEMBER, Roles::LIBRARIAN, Roles::ORGANIZER]);
-    }
-
-    /**
-     * @return list<Person> the people of the master seating, without voices, ordered by name
-     */
-    public function masterPeople(): array
-    {
-        return $this->named($this->masterPeopleIds(), [], []);
-    }
-
     public function save(SeatingPlan $plan): void
     {
         $this->repository->save($plan);
     }
 
     /**
-     * Seatings exist only for projects, so nothing is deleted for other posts; the master seating
-     * has the ID 0, which is never deleted with a post. Projects in the trash are not found by orchestra-projects any
-     * more, hence no check of the post type.
+     * Seatings exist only for projects, so nothing is deleted for other posts. Projects in the trash
+     * are not found by orchestra-projects any more, hence no check of the post type.
      *
      * @internal Hooked to `before_delete_post`.
      */
     public function deleteProject(int $postId): void
     {
-        if ($postId !== SeatingPlan::MASTER) {
-            $this->repository->deleteProject($postId);
-        }
+        $this->repository->deleteProject($postId);
     }
 
     /**

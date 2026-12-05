@@ -40,7 +40,7 @@
     var INSERT_EDGE = 0.25;
 
     // Draws a thick line on every side of a seated person, except towards a neighbour with the same
-    // voice, like the server does for the first page. Without voices (the master seating), there are
+    // voice, like the server does for the first page. Without voices (an empty program), there are
     // no sections and no lines.
     function paint(container) {
         var outline = container.querySelector('[data-seating-voices]') !== null;

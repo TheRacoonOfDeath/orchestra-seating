@@ -5,15 +5,11 @@ declare(strict_types=1);
 namespace Orchestra\Seating\Seating;
 
 /**
- * The seating of a project, or the master seating (project ID 0): the grid, whether organizers
- * are seated, and the seats. It does not depend on a piece: the voices of every piece of the program
- * can be shown on it.
+ * The seating of a project: the grid, whether organizers are seated, and the seats. It does not
+ * depend on a piece: the voices of every piece of the program can be shown on it.
  */
 final class SeatingPlan
 {
-    /** The project ID of the master seating, the standing seating of all members and organizers */
-    public const MASTER = 0;
-
     /**
      * @param list<Seat> $seats
      */
@@ -92,40 +88,6 @@ final class SeatingPlan
         }
 
         return $this->with(seats: $seats);
-    }
-
-    /**
-     * The master seating for the people of this project: everyone who is seated there keeps their
-     * place, nobody moves closer to anyone. Only rows and columns in which none of them sits are
-     * removed. People who are not in the master seating are not seated.
-     *
-     * @param list<int> $userIds The people to seat
-     */
-    public function fromMaster(self $master, array $userIds): self
-    {
-        $kept = \array_values(\array_filter(
-            $master->seats,
-            static fn (Seat $seat): bool => \in_array($seat->userId, $userIds, true)
-        ));
-        // The rows and columns somebody sits in, numbered from 1 again.
-        $rows = \array_values(\array_unique(\array_map(static fn (Seat $seat): int => $seat->row, $kept)));
-        $columns = \array_values(\array_unique(\array_map(static fn (Seat $seat): int => $seat->column, $kept)));
-        \sort($rows);
-        \sort($columns);
-        $rowIndex = \array_flip($rows);
-        $columnIndex = \array_flip($columns);
-
-        $seats = \array_map(
-            static fn (Seat $seat): Seat => new Seat(
-                $seat->userId,
-                $rowIndex[$seat->row] + 1,
-                $columnIndex[$seat->column] + 1
-            ),
-            $kept
-        );
-        \usort($seats, static fn (Seat $a, Seat $b): int => [$a->row, $a->column] <=> [$b->row, $b->column]);
-
-        return $this->with(grid: new GridSize(\max(1, \count($rows)), \max(1, \count($columns))), seats: $seats);
     }
 
     /**

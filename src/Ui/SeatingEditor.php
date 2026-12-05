@@ -14,7 +14,7 @@ use Orchestra\Seating\Seating\SeatingPlan;
 use Orchestra\Seating\Seating\VoiceChoice;
 
 /**
- * The seating grid and its editor, shared by the Seating tab of a project and the master seating.
+ * The seating grid and its editor, of the Seating tab of a project.
  * The editor is a form with one select per person; seating.js replaces the selects with drag and
  * drop and keeps them in sync. Buttons around the grid insert and delete rows and columns.
  */
@@ -235,7 +235,7 @@ final class SeatingEditor
                 $person = $seat === null ? null : ($people[$seat->userId] ?? null);
                 $own = $tone($row, $column);
                 $lines = '';
-                // The lines outline the sections of the voices; without voices (the master seating), there are none.
+                // The lines outline the sections of the voices; without voices (an empty program), there are none.
                 if ($own !== null && $pieceId !== null) {
                     $neighbours = [
                         'back' => [$row + 1, $column],

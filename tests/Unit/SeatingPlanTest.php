@@ -28,28 +28,6 @@ final class SeatingPlanTest extends TestCase
         $this->assertSame([1, 4], self::gridSize($arranged), 'the grid does not grow');
     }
 
-    public function testTheMasterSeatingKeepsEveryonesPlaceWithoutEmptyRowsAndColumns(): void
-    {
-        $current = new SeatingPlan(2, new GridSize(1, 3), false, [new Seat(9, 1, 1)], true);
-        // Row 1: 1 . 3 . . 6; row 2: 7 and 8 do not take part; row 3: . . 10
-        $master = new SeatingPlan(SeatingPlan::MASTER, new GridSize(3, 6), true, [
-            new Seat(6, 1, 6),
-            new Seat(1, 1, 1),
-            new Seat(3, 1, 3),
-            new Seat(7, 2, 2),
-            new Seat(8, 2, 4),
-            new Seat(10, 3, 3),
-        ]);
-
-        $plan = $current->fromMaster($master, [1, 3, 6, 9, 10, 11]);
-
-        $this->assertSame([2, false], [$plan->projectId, $plan->seatOrganizers]);
-        // Rows 1 and 3 and columns 1, 3 and 6 are kept; nobody moves within them.
-        $this->assertSame([[1, 1, 1], [3, 1, 2], [6, 1, 3], [10, 2, 2]], self::seats($plan));
-        $this->assertSame([2, 3], self::gridSize($plan), 'empty rows and columns are removed');
-        $this->assertSame([9, 11], $plan->unseated([1, 3, 6, 9, 10, 11]), 'people not in the master are not seated');
-    }
-
     public function testInsertsAndDeletesRowsAndColumns(): void
     {
         $plan = new SeatingPlan(1, new GridSize(2, 3), true, [new Seat(1, 1, 1), new Seat(2, 2, 2), new Seat(3, 2, 3)]);

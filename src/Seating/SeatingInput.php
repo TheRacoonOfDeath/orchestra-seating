@@ -27,7 +27,6 @@ final class SeatingInput
 
     public const SAVE = 'save';
     public const CLEAR = 'clear';
-    public const APPLY_MASTER = 'apply_master';
     public const INSERT_BETWEEN = 'insert_between';
     /** Sent by seating.js when a voice is changed; saves the seating and the voices */
     public const VOICES = 'voices';
@@ -49,28 +48,13 @@ final class SeatingInput
      * @param array<mixed> $input Unslashed form data
      * @param Closure(bool $seatOrganizers): list<int> $people The people to seat, depending on
      *        whether organizers are seated
-     * @param (Closure(): ?SeatingPlan)|null $master The saved master seating, or null in the editor of
-     *        the master seating itself
      * @return array{SeatingPlan, list<string>} the new plan, or the current one and error messages
      */
-    public static function apply(array $input, SeatingPlan $current, Closure $people, ?Closure $master): array
+    public static function apply(array $input, SeatingPlan $current, Closure $people): array
     {
         $seatOrganizers = ($input[self::FIELD_SEAT_ORGANIZERS] ?? '') === '1';
         $userIds = $people($seatOrganizers);
         $operation = $input[self::FIELD_OPERATION] ?? self::SAVE;
-
-        if ($operation === self::APPLY_MASTER) {
-            $source = $master === null ? null : $master();
-            if ($source === null) {
-                return [$current, [\__('There is no master seating yet.', 'orchestra-seating')]];
-            }
-            $plan = $current->with(seatOrganizers: $seatOrganizers)->fromMaster($source, $userIds);
-            if ($plan->seats === []) {
-                return [$current, [\__('Nobody in the master seating takes part.', 'orchestra-seating')]];
-            }
-
-            return [$plan, []];
-        }
 
         $grid = $current->grid;
         $submitted = \is_array($input[self::FIELD_SEATS] ?? null) ? $input[self::FIELD_SEATS] : [];
