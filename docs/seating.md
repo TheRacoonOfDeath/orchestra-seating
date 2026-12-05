@@ -60,6 +60,7 @@ projects, participation, program and assignments through `ProjectsService`, memb
   voices in a smaller font), so that the whole grid usually fits; only a grid that still does not
   fit, e.g. on phones, scrolls sideways. Then its cut edges fade out and a hint below it says so
   (`seating.js` marks the scroll box with `is-scrollable`, `is-more-left` and `is-more-right`).
+  The people in "Not seated" always have the size of the smallest seat (4.5rem).
 - **Rows** count from the front and are labelled with letters: row A is next to the conductor,
   shown at the bottom (after Z come AA, AB, …). **Columns** are numbered from 1 on the left. The
   labels appear beside and below the grid, in the PDF, in the seat selects ("Row A, seat 3") and

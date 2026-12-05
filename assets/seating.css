@@ -3,7 +3,10 @@
  * Every seat has the same size; names wrap onto two lines.
  */
 .orchestra-seating {
-    --orchestra-seating-size: 7rem;
+    --orchestra-seating-min-size: 4.5rem;
+    --orchestra-seating-max-size: 7rem;
+    /* The people in "Not seated" have the size of the smallest seat (the grid sizes its seats itself). */
+    --orchestra-seating-size: var(--orchestra-seating-min-size);
     --orchestra-seating-control: 1.6rem;
     --orchestra-seating-label: 1.5rem;
     --orchestra-seating-gap: 0.4rem;
@@ -63,9 +66,9 @@
 .orchestra-seating__grid {
     --orchestra-seating-fixed: calc(var(--orchestra-seating-label) + var(--orchestra-seating-gap) + 4px);
     --orchestra-seating-size: clamp(
-        4.5rem,
+        var(--orchestra-seating-min-size),
         calc((100cqi - var(--orchestra-seating-fixed)) / var(--orchestra-seating-columns, 4) - var(--orchestra-seating-gap)),
-        7rem
+        var(--orchestra-seating-max-size)
     );
     display: grid;
     gap: var(--orchestra-seating-gap);
@@ -432,13 +435,6 @@
     pointer-events: none;
     position: fixed;
     z-index: 100000;
-}
-
-/* Phones: smaller people in "Not seated" (the grid sizes its seats itself). */
-@media (max-width: 600px) {
-    .orchestra-seating {
-        --orchestra-seating-size: 5.5rem;
-    }
 }
 
 /* "Clear seating" stands apart from "Save seating", at the other end. */
