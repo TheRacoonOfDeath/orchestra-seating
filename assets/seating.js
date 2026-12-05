@@ -439,8 +439,11 @@
                     if (!insert(person, at.row, column)) {
                         insertOnServer(person, at.row, column);
                     }
-                } else if (drop && found) {
-                    place(person, found.hasAttribute('data-seating-cell') ? found : null);
+                } else if (drop && found && found.hasAttribute('data-seating-cell')) {
+                    place(person, found);
+                } else if (drop && person.closest('[data-seating-cell]')) {
+                    // Dropped anywhere but on a seat: back to "Not seated", which may be hidden.
+                    place(person, null);
                 }
             }
             drag = null;

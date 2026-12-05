@@ -353,16 +353,9 @@
     padding: 0.5rem;
 }
 
-/* Everyone has a seat: a short line instead of an empty box. */
-.orchestra-seating__tray-list:not(:has(> *)) {
-    align-items: center;
-    min-height: 0;
-}
-
-.orchestra-seating__tray-list:not(:has(> *))::before {
-    color: var(--orchestra-muted);
-    content: attr(data-seating-empty);
-    font-size: 0.9em;
+/* Everyone has a seat: no tray until someone is unseated again. */
+.orchestra-seating__tray:not(:has(.orchestra-seating__tray-list > *)) {
+    display: none;
 }
 
 .orchestra-seating__tray-list > .orchestra-seating__person {
@@ -371,7 +364,8 @@
 }
 
 /* Without JavaScript, people are seated with the selects of the table. */
-.orchestra-seating--edit:not(.orchestra-seating--js) .orchestra-seating__tray {
+.orchestra-seating--edit:not(.orchestra-seating--js) .orchestra-seating__tray,
+.orchestra-seating--edit:not(.orchestra-seating--js) .orchestra-seating__hint {
     display: none;
 }
 

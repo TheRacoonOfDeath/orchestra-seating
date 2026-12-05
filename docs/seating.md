@@ -55,7 +55,8 @@ projects, participation, program and assignments through `ProjectsService`, memb
   or column with people asks first. The last row and column cannot be deleted. At most 30 rows and
   30 columns. The "×" buttons are faint until pointed at, so that they are not mistaken for the
   "+" next to them. "Clear seating" stands at the right end, away from "Save seating", and asks
-  first. While everyone has a seat, "Not seated" only says so.
+  first. While everyone has a seat, "Not seated" is hidden; it shows up again as soon as someone is
+  unseated. The help "How to place people" stands below the grid.
 - **Size on screen:** the seats shrink with the width of the page (from 7rem to 4.5rem, names and
   voices in a smaller font), so that the whole grid usually fits; only a grid that still does not
   fit, e.g. on phones, scrolls sideways. Then its cut edges fade out and a hint below it says so
@@ -106,7 +107,9 @@ the grid:
 
 - drag people between the seats and "Not seated" with mouse, touch or pen; dropping on a taken
   seat swaps the two, dropping on its left or right quarter puts the person between two people
-  (in the browser if the row has an empty seat, otherwise with `op=insert_between`)
+  (in the browser if the row has an empty seat, otherwise with `op=insert_between`); dropping a
+  seated person anywhere but on a seat (also outside the form) unseats them, so that this works
+  while "Not seated" is hidden; a cancelled touch changes nothing
 - keyboard: Enter or Space picks a person up, the arrow keys move between the seats, Enter or
   Space places them, Delete or Backspace unseats them, Escape cancels
 - changing "Seat organizers" saves right away; everything else (moves, voices) is only saved with
