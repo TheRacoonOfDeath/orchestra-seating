@@ -2,7 +2,8 @@
 
 orchestra-seating plans who sits where in a project. It owns the seating data and adds a
 **Seating** tab to the project page of orchestra-projects, with the tab filters of
-orchestra-projects 0.14 (`ProjectsService::TABS_FILTER`, `TAB_CONTENT_FILTER`). It reads
+orchestra-projects 0.14 (`ProjectsService::TABS_FILTER`, `TAB_CONTENT_FILTER`). The tab comes
+before **Assignments** (since 0.18.1, with orchestra-projects 0.50; older versions put it last). It reads
 projects, participation, program and assignments through `ProjectsService`, members through
 `MembersService` and parts through `LibraryService`, never their tables.
 

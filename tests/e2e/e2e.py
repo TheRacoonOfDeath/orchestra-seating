@@ -211,6 +211,7 @@ phase("open")
 PDF = f"/wp-admin/admin-post.php?action=orchestra_seating_pdf&project={PROJECT}"
 _, page = conductor.get(TAB)
 check("data-seating-form" in page and "Not seated" in page, "conductors open the seating editor")
+check(page.index(">Seating<") < page.index(">Assignments<"), "the seating tab comes before the assignments tab")
 check(all(name in tray(page) for name in ["Mia", "Max", "Olga", "Lena-Marie"]) and "Carl" not in tray(page)
       and "Mo" not in tray(page).split(), "accepted members and organizers are to be seated, conductors and those who declined are not")
 check(cells(page) == 4, "the grid starts with a seat for everyone")

@@ -9,6 +9,7 @@ use Orchestra\Core\Ui\Html;
 use Orchestra\Projects\Project\Project;
 use Orchestra\Projects\Project\ProjectStatus;
 use Orchestra\Projects\ProjectsService;
+use Orchestra\Projects\Ui\ProjectView;
 use Orchestra\Seating\Capabilities;
 use Orchestra\Seating\Export\SeatingPdfController;
 use Orchestra\Seating\Seating\Person;
@@ -49,11 +50,25 @@ final class SeatingTab
      */
     public function addTab(array $tabs, Project $project): array
     {
-        if ($this->visible($project)) {
-            $tabs[self::TAB] = \__('Seating', 'orchestra-seating');
-        }
+        return $this->visible($project) ? self::withTab($tabs) : $tabs;
+    }
 
-        return $tabs;
+    /**
+     * The tabs with "Seating" before "Assignments", or at the end without the assignments tab. An
+     * orchestra-projects before 0.50 puts it at the end anyway.
+     *
+     * @internal Public for the tests.
+     * @param array<mixed> $tabs
+     * @return array<mixed>
+     */
+    public static function withTab(array $tabs): array
+    {
+        $position = \array_search(ProjectView::ASSIGNMENTS, \array_keys($tabs), true);
+        $position = $position === false ? \count($tabs) : $position;
+
+        return \array_slice($tabs, 0, $position, true)
+            + [self::TAB => \__('Seating', 'orchestra-seating')]
+            + \array_slice($tabs, $position, null, true);
     }
 
     /**
