@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "09bb10fae7212c4c5e209c3975b68843",
+    "content-hash": "ffd47d051f51b043a1ed5f00d53e347a",
     "packages": [
         {
             "name": "yahnis-elsts/plugin-update-checker",
@@ -604,16 +604,16 @@
         },
         {
             "name": "orchestra/projects",
-            "version": "v0.49.0",
+            "version": "v0.50.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TheRacoonOfDeath/orchestra-projects.git",
-                "reference": "6db80c5648683a1c13d72ebbd87c318ec7947b79"
+                "reference": "0a40c4b823c67b2dcc91d2f06aff0f59908869e3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TheRacoonOfDeath/orchestra-projects/zipball/6db80c5648683a1c13d72ebbd87c318ec7947b79",
-                "reference": "6db80c5648683a1c13d72ebbd87c318ec7947b79",
+                "url": "https://api.github.com/repos/TheRacoonOfDeath/orchestra-projects/zipball/0a40c4b823c67b2dcc91d2f06aff0f59908869e3",
+                "reference": "0a40c4b823c67b2dcc91d2f06aff0f59908869e3",
                 "shasum": ""
             },
             "require": {
@@ -669,10 +669,10 @@
             ],
             "description": "Projects, programs, participation and assignments for the Orchestra plugin suite.",
             "support": {
-                "source": "https://github.com/TheRacoonOfDeath/orchestra-projects/tree/v0.49.0",
+                "source": "https://github.com/TheRacoonOfDeath/orchestra-projects/tree/v0.50.0",
                 "issues": "https://github.com/TheRacoonOfDeath/orchestra-projects/issues"
             },
-            "time": "2026-12-05T17:09:37+00:00"
+            "time": "2026-12-07T14:34:55+00:00"
         },
         {
             "name": "phar-io/manifest",
