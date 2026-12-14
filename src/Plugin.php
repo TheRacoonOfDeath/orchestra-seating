@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace Orchestra\Seating;
 
 use LogicException;
-use Orchestra\Core\Authorization\CapabilityRegistry;
-use Orchestra\Core\Authorization\Roles;
-use Orchestra\Core\Ui\Html;
-use Orchestra\Core\Ui\Menu;
+use Orchestra\Core\Dependencies;
+use Orchestra\Core\Plugin as CorePlugin;
 use Orchestra\Library\Plugin as LibraryPlugin;
 use Orchestra\Members\Plugin as MembersPlugin;
 use Orchestra\Projects\Plugin as ProjectsPlugin;
-use Orchestra\Projects\ProjectsService;
 use Orchestra\Seating\Database\Schema;
 use Orchestra\Seating\Export\SeatingPdf;
 use Orchestra\Seating\Export\SeatingPdfController;
@@ -26,6 +23,17 @@ use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 
 final class Plugin
 {
+    /** The version in the plugin header, checked by orchestra-core's {@see Dependencies}. */
+    public const VERSION = '0.18.1';
+
+    /** Plugins and minimum versions without which this plugin stays switched off. */
+    public const REQUIRES = [
+        CorePlugin::class => '0.24.0',
+        LibraryPlugin::class => '0.17.0',
+        MembersPlugin::class => '0.28.0',
+        ProjectsPlugin::class => '0.55.0',
+    ];
+
     /**
      * Update metadata, attached to every GitHub release by build-plugin.sh. This download link
      * always points to the latest release and, unlike the GitHub API, has no rate limit for
@@ -83,19 +91,12 @@ final class Plugin
      */
     public function registerFeatures(): void
     {
-        // The project tabs of other plugins exist since orchestra-projects 0.14.
-        if (
-            !\class_exists(CapabilityRegistry::class)
-            || !\class_exists(Html::class)
-            || !\class_exists(Menu::class)
-            || !\class_exists(LibraryPlugin::class)
-            || !\class_exists(MembersPlugin::class)
-            || !\class_exists(ProjectsPlugin::class)
-            || !\defined(ProjectsService::class . '::TABS_FILTER')
-            // The librarian role exists since orchestra-core 0.17.
-            || !\defined(Roles::class . '::LIBRARIAN')
-        ) {
+        if (!\class_exists(Dependencies::class)) { // orchestra-core older than 0.24
             \add_action('admin_notices', [self::class, 'renderMissingDependencyNotice']);
+            return;
+        }
+        // Seating has no page of its own: it is a tab of orchestra-projects.
+        if (!Dependencies::check(self::class)) {
             return;
         }
 
@@ -125,8 +126,7 @@ final class Plugin
     {
         echo '<div class="notice notice-error"><p>'
             . \esc_html__(
-                'Orchestra Seating requires Orchestra Core 0.17, Orchestra Projects 0.14, Orchestra Library and'
-                    . ' Orchestra Members to be active.',
+                'Orchestra Seating requires Orchestra Core 0.24 or later to be active.',
                 'orchestra-seating'
             )
             . '</p></div>';

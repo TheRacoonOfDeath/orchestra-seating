@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-seating\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 18:10+0100\n"
+"POT-Creation-Date: 2026-12-14 22:55+0100\n"
 "PO-Revision-Date: 2026-10-18 00:00+0000\n"
 "Last-Translator: Julian Nickerl\n"
 "Language-Team: German\n"
@@ -27,17 +27,13 @@ msgstr "Sitzplan: %s"
 msgid "You are not allowed to do this."
 msgstr "Das darfst du nicht."
 
-#: src/Export/SeatingPdfController.php:70 src/Ui/SeatingTab.php:53
+#: src/Export/SeatingPdfController.php:70 src/Ui/SeatingTab.php:70
 msgid "Seating"
 msgstr "Sitzplan"
 
-#: src/Plugin.php:128
-msgid ""
-"Orchestra Seating requires Orchestra Core 0.17, Orchestra Projects 0.14, "
-"Orchestra Library and Orchestra Members to be active."
-msgstr ""
-"Orchestra Seating benötigt aktive Plugins Orchestra Core 0.17, Orchestra "
-"Projects 0.14, Orchestra Library und Orchestra Members."
+#: src/Plugin.php:129
+msgid "Orchestra Seating requires Orchestra Core 0.24 or later to be active."
+msgstr "Orchestra Seating braucht Orchestra Core 0.24 oder neuer, und es muss aktiviert sein."
 
 #: src/Privacy/PersonalData.php:44
 msgid ""
@@ -247,53 +243,53 @@ msgstr "Platz von %s"
 msgid "Row %1$s, seat %2$d"
 msgstr "Reihe %1$s, Platz %2$d"
 
-#: src/Ui/SeatingTab.php:97
+#: src/Ui/SeatingTab.php:112
 msgid "The seating has not been finished yet."
 msgstr "Sitzplan noch nicht abgeschlossen"
 
-#: src/Ui/SeatingTab.php:137
+#: src/Ui/SeatingTab.php:152
 msgid "Add pieces to the program to show the voices."
 msgstr "Füge dem Programm Stücke hinzu, um die Stimmen anzuzeigen."
 
 #. translators: 1: piece title, 2: its position in the program, 3: number of pieces
-#: src/Ui/SeatingTab.php:146
+#: src/Ui/SeatingTab.php:161
 #, php-format
 msgid "Voices in %1$s (%2$d of %3$d)"
 msgstr "Stimmen in %1$s (%2$d von %3$d)"
 
-#: src/Ui/SeatingTab.php:162
+#: src/Ui/SeatingTab.php:177
 msgid "Previous piece"
 msgstr "Vorheriges Stück"
 
-#: src/Ui/SeatingTab.php:165
+#: src/Ui/SeatingTab.php:180
 msgid "Next piece"
 msgstr "Nächstes Stück"
 
-#: src/Ui/SeatingTab.php:178
+#: src/Ui/SeatingTab.php:193
 msgid "Download PDF"
 msgstr "PDF herunterladen"
 
-#: src/Ui/SeatingTab.php:198
+#: src/Ui/SeatingTab.php:213
 msgid "Seat organizers"
 msgstr "Organisatoren setzen"
 
-#: src/Ui/SeatingTab.php:211
+#: src/Ui/SeatingTab.php:226
 msgid "Nobody has accepted yet. Everyone who registers can be seated here."
 msgstr ""
 "Noch niemand hat sich angemeldet. Alle, die sich anmelden, können hier "
 "gesetzt werden."
 
 #. translators: 1: project title, 2: its status
-#: src/Ui/SeatingTab.php:232
+#: src/Ui/SeatingTab.php:247
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
-#: src/Ui/SeatingTab.php:241
+#: src/Ui/SeatingTab.php:256
 msgid "Take over the seating of another project"
 msgstr "Sitzplan eines anderen Projekts übernehmen"
 
-#: src/Ui/SeatingTab.php:246
+#: src/Ui/SeatingTab.php:261
 msgid ""
 "Replace the current seating with the seating of the chosen project? Only "
 "people who take part in both projects are seated, and they get their voices "
@@ -304,6 +300,13 @@ msgstr ""
 "Stücken, die in beiden Programmen sind, die Stimme von dort. Alle anderen "
 "haben dann keinen Platz."
 
-#: src/Ui/SeatingTab.php:250
+#: src/Ui/SeatingTab.php:265
 msgid "Take over seating"
 msgstr "Sitzplan übernehmen"
+
+#~ msgid ""
+#~ "Orchestra Seating requires Orchestra Core 0.17, Orchestra Projects 0.14, "
+#~ "Orchestra Library and Orchestra Members to be active."
+#~ msgstr ""
+#~ "Orchestra Seating benötigt aktive Plugins Orchestra Core 0.17, Orchestra "
+#~ "Projects 0.14, Orchestra Library und Orchestra Members."

@@ -26,10 +26,10 @@
         "yahnis-elsts/plugin-update-checker": "^5.7"
     },
     "require-dev": {
-        "orchestra/core": "^0.17",
-        "orchestra/library": "^0.11",
-        "orchestra/members": "^0.9",
-        "orchestra/projects": "^0.50",
+        "orchestra/core": "^0.24",
+        "orchestra/library": "^0.17",
+        "orchestra/members": "^0.28",
+        "orchestra/projects": "^0.55",
         "phpstan/phpstan": "^2.2",
         "phpunit/phpunit": "^12.0",
         "squizlabs/php_codesniffer": "^3.13",

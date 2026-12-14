@@ -44,8 +44,8 @@ Part of the Orchestra plugin suite. Requires
 
 ## Installation
 
-1. Install and activate orchestra-core, orchestra-library, orchestra-members and
-   orchestra-projects 0.14 or later.
+1. Install and activate orchestra-core 0.24, orchestra-library 0.17, orchestra-members 0.28 and
+   orchestra-projects 0.55 or later.
 2. Upload `orchestra-seating-{VERSION}.zip` under **Plugins → Add New → Upload Plugin** and
    activate it.
 
