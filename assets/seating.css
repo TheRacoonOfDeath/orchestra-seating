@@ -190,9 +190,21 @@
     justify-content: center;
 }
 
+.orchestra-seating__voices > a {
+    flex: none;
+}
+
+/* A fixed slot of two lines, so the arrows stay in place whatever the length of the title. */
 .orchestra-seating__piece {
+    align-items: center;
+    display: flex;
+    flex: 0 1 26rem;
     font-weight: 600;
+    justify-content: center;
+    line-height: 1.4;
+    min-height: calc(2 * 1.4em);
     min-width: 0;
+    overflow-wrap: anywhere;
     text-align: center;
 }
 

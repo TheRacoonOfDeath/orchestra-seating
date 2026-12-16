@@ -16,7 +16,8 @@ projects, participation, program and assignments through `ProjectsService`, memb
 - **Voices:** the seating does not depend on a piece. Every seat shows the person's part in one
   piece of the program; the arrows above the grid step through the pieces (in program order,
   starting with the first), and only the voices change. People without a part in that piece show
-  "—". Members and editors can both step through the pieces.
+  "—". Members and editors can both step through the pieces. The title has a fixed width,
+  so the arrows stay in place while stepping through the pieces.
 - **Changing voices:** in the editor, the voice of every person is a select of the parts of the
   shown piece, with "—" for none. Changing it shows the color and lines of the new voice right
   away; "Save seating" saves it with the seats and changes the assignment in
