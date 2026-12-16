@@ -40,7 +40,6 @@ final class SeatingRepository
         return new SeatingPlan(
             $projectId,
             new GridSize(\max(1, Row::int($row, 'grid_rows')), \max(1, Row::int($row, 'grid_columns'))),
-            Row::int($row, 'seat_organizers') === 1,
             $seats,
             true
         );
@@ -66,9 +65,8 @@ final class SeatingRepository
             'project_id' => $plan->projectId,
             'grid_rows' => $plan->grid->rows,
             'grid_columns' => $plan->grid->columns,
-            'seat_organizers' => $plan->seatOrganizers ? 1 : 0,
             'updated_at' => \current_time('mysql', true),
-        ], ['%d', '%d', '%d', '%d', '%s']);
+        ], ['%d', '%d', '%d', '%s']);
 
         $this->wpdb->delete($this->schema->seatsTable(), ['project_id' => $plan->projectId], ['%d']);
         foreach ($plan->seats as $seat) {

@@ -208,10 +208,7 @@ final class SeatingTab
         ?int $pieceId,
         string $tabUrl,
     ): string {
-        $settings = '<div class="orchestra-row"><label class="orchestra-checkbox"><input type="checkbox" name="'
-            . SeatingInput::FIELD_SEAT_ORGANIZERS . '" value="1"' . \checked($plan->seatOrganizers, true, false)
-            . ' data-seating-autosave> <span>' . \esc_html__('Seat organizers', 'orchestra-seating')
-            . '</span></label></div>' . $this->copy($project);
+        $settings = $this->copy($project);
 
         return SeatingEditor::form(
             SeatingController::ACTION,

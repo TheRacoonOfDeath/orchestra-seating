@@ -13,7 +13,7 @@ final class SeatingPlanTest extends TestCase
 {
     public function testDropsSeatsOfPeopleWhoNoLongerTakePart(): void
     {
-        $plan = new SeatingPlan(1, new GridSize(1, 4), true, [
+        $plan = new SeatingPlan(1, new GridSize(1, 4), [
             new Seat(1, 1, 1),
             new Seat(2, 1, 2), // no longer takes part
             new Seat(3, 1, 3),
@@ -30,9 +30,9 @@ final class SeatingPlanTest extends TestCase
 
     public function testTakingOverKeepsEveryonesPlaceWithoutEmptyRowsAndColumns(): void
     {
-        $current = new SeatingPlan(2, new GridSize(1, 3), false, [new Seat(9, 1, 1)], true);
+        $current = new SeatingPlan(2, new GridSize(1, 3), [new Seat(9, 1, 1)], true);
         // Row 1: 1 . 3 . . 6; row 2: 7 and 8 do not take part; row 3: . . 10
-        $source = new SeatingPlan(5, new GridSize(3, 6), true, [
+        $source = new SeatingPlan(5, new GridSize(3, 6), [
             new Seat(6, 1, 6),
             new Seat(1, 1, 1),
             new Seat(3, 1, 3),
@@ -43,7 +43,7 @@ final class SeatingPlanTest extends TestCase
 
         $plan = $current->takenOverFrom($source, [1, 3, 6, 9, 10, 11]);
 
-        $this->assertSame([2, false], [$plan->projectId, $plan->seatOrganizers]);
+        $this->assertSame(2, $plan->projectId);
         // Rows 1 and 3 and columns 1, 3 and 6 are kept; nobody moves within them.
         $this->assertSame([[1, 1, 1], [3, 1, 2], [6, 1, 3], [10, 2, 2]], self::seats($plan));
         $this->assertSame([2, 3], self::gridSize($plan), 'empty rows and columns are removed');
@@ -52,7 +52,7 @@ final class SeatingPlanTest extends TestCase
 
     public function testInsertsAndDeletesRowsAndColumns(): void
     {
-        $plan = new SeatingPlan(1, new GridSize(2, 3), true, [new Seat(1, 1, 1), new Seat(2, 2, 2), new Seat(3, 2, 3)]);
+        $plan = new SeatingPlan(1, new GridSize(2, 3), [new Seat(1, 1, 1), new Seat(2, 2, 2), new Seat(3, 2, 3)]);
 
         $this->assertSame([[1, 1, 1], [2, 3, 2], [3, 3, 3]], self::seats($plan->insertRow(2)));
         $this->assertSame([3, 3], self::gridSize($plan->insertRow(3)), 'a row at the back');
@@ -69,7 +69,7 @@ final class SeatingPlanTest extends TestCase
     public function testInsertingBetweenMovesPeopleTowardsTheNearestEmptySeat(): void
     {
         // Row 1: 1 2 . 3 4 5 .
-        $plan = new SeatingPlan(1, new GridSize(2, 7), true, [
+        $plan = new SeatingPlan(1, new GridSize(2, 7), [
             new Seat(1, 1, 1),
             new Seat(2, 1, 2),
             new Seat(3, 1, 4),
@@ -102,7 +102,7 @@ final class SeatingPlanTest extends TestCase
 
     public function testInsertingIntoAFullRowAddsAColumn(): void
     {
-        $plan = new SeatingPlan(1, new GridSize(1, 3), true, [new Seat(1, 1, 1), new Seat(2, 1, 2), new Seat(3, 1, 3)]);
+        $plan = new SeatingPlan(1, new GridSize(1, 3), [new Seat(1, 1, 1), new Seat(2, 1, 2), new Seat(3, 1, 3)]);
 
         $inserted = $plan->insertBetween(4, 1, 2);
 

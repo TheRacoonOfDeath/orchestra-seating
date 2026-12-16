@@ -16,7 +16,7 @@ final class SeatingInputTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->plan = new SeatingPlan(9, new GridSize(2, 4), true, [new Seat(1, 1, 1)], true);
+        $this->plan = new SeatingPlan(9, new GridSize(2, 4), [new Seat(1, 1, 1)], true);
     }
 
     public function testSeatsThePeople(): void
@@ -25,7 +25,6 @@ final class SeatingInputTest extends TestCase
 
         $this->assertSame([], $errors);
         $this->assertSame([[1, 2, 4], [2, 1, 1]], self::seats($plan));
-        $this->assertTrue($plan->seatOrganizers);
     }
 
     public function testRejectsDoubleBookedAndOutsideSeats(): void
@@ -55,8 +54,8 @@ final class SeatingInputTest extends TestCase
         $this->assertSame(['This row or column does not exist.'], $this->apply(['op' => 'delete_column-5'])[1]);
         $this->assertSame(['This row or column does not exist.'], $this->apply(['op' => 'delete_row-0'])[1]);
 
-        $single = new SeatingPlan(9, new GridSize(1, 30), true, [], true);
-        $people = static fn (): array => [1];
+        $single = new SeatingPlan(9, new GridSize(1, 30), [], true);
+        $people = [1];
         $this->assertSame(
             ['The last row or column cannot be deleted.'],
             SeatingInput::apply(['op' => 'delete_row-1'], $single, $people, null)[1]
@@ -85,19 +84,17 @@ final class SeatingInputTest extends TestCase
 
     public function testDoesNotGrowTheGrid(): void
     {
-        $plan = new SeatingPlan(9, new GridSize(1, 1), true, [], true);
-        [$saved] = SeatingInput::apply(['seat' => [1 => '1-1']], $plan, static fn (): array => [1, 2, 3], null);
+        $plan = new SeatingPlan(9, new GridSize(1, 1), [], true);
+        [$saved] = SeatingInput::apply(['seat' => [1 => '1-1']], $plan, [1, 2, 3], null);
 
         $this->assertSame([1, 1], self::gridSize($saved));
         $this->assertSame([2, 3], $saved->unseated([1, 2, 3]));
     }
 
-    public function testLeavingOutOrganizersDropsTheirSeats(): void
+    public function testDropsTheSeatsOfPeopleWhoDoNotTakePart(): void
     {
-        $people = static fn (bool $organizers): array => $organizers ? [1, 2] : [1];
-        [$plan] = SeatingInput::apply(['seat' => [1 => '1-1', 2 => '1-2']], $this->plan, $people, null);
+        [$plan] = SeatingInput::apply(['seat' => [1 => '1-1', 2 => '1-2']], $this->plan, [1], null);
 
-        $this->assertFalse($plan->seatOrganizers);
         $this->assertSame([[1, 1, 1]], self::seats($plan));
     }
 
@@ -109,13 +106,13 @@ final class SeatingInputTest extends TestCase
     public function testTakesOverTheSeatingOfAnotherProject(): void
     {
         $seats = [new Seat(2, 1, 1), new Seat(3, 3, 3), new Seat(8, 2, 2)];
-        $source = new SeatingPlan(5, new GridSize(3, 3), true, $seats, true);
+        $source = new SeatingPlan(5, new GridSize(3, 3), $seats, true);
         $sources = static fn (int $projectId): ?SeatingPlan => $projectId === 5 ? $source : null;
 
         [$plan, $errors] = SeatingInput::apply(
-            ['op' => 'copy', 'copy_project' => '5', 'seat_organizers' => '1', 'seat' => [1 => '1-1']],
+            ['op' => 'copy', 'copy_project' => '5', 'seat' => [1 => '1-1']],
             $this->plan,
-            static fn (): array => [1, 2, 3],
+            [1, 2, 3],
             $sources
         );
 
@@ -127,7 +124,7 @@ final class SeatingInputTest extends TestCase
 
     public function testRefusesToTakeOverAnUnknownSeating(): void
     {
-        $people = static fn (): array => [1, 2, 3];
+        $people = [1, 2, 3];
         $copy = fn (string $projectId, ?\Closure $sources): array => SeatingInput::apply(
             ['op' => 'copy', 'copy_project' => $projectId],
             $this->plan,
@@ -141,7 +138,7 @@ final class SeatingInputTest extends TestCase
         $this->assertSame($error, $copy('x', $unknown));
         $this->assertSame($error, $copy('5', null));
 
-        $outsider = new SeatingPlan(5, new GridSize(1, 1), true, [new Seat(8, 1, 1)], true);
+        $outsider = new SeatingPlan(5, new GridSize(1, 1), [new Seat(8, 1, 1)], true);
         $nobody = static fn (int $projectId): ?SeatingPlan => $outsider;
         $error = [$this->plan, ['Nobody who is seated there takes part in this project.']];
         $this->assertSame($error, $copy('5', $nobody));
@@ -184,10 +181,10 @@ final class SeatingInputTest extends TestCase
      */
     private function apply(array $input): array
     {
-        $people = static fn (): array => [1, 2, 3];
+        $people = [1, 2, 3];
 
         return SeatingInput::apply(
-            $input + ['seat_organizers' => '1'],
+            $input,
             $this->plan,
             $people
         );

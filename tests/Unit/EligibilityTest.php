@@ -10,18 +10,18 @@ use PHPUnit\Framework\TestCase;
 
 final class EligibilityTest extends TestCase
 {
-    public function testSeatsMembersAndOptionallyOrganizers(): void
+    public function testSeatsEveryActiveAcceptedParticipantWithAnOrchestraRole(): void
     {
         $roles = static fn (int $userId): ?array => [
             1 => [Roles::MEMBER],
             2 => [Roles::ORGANIZER],
-            3 => [Roles::CONDUCTOR],
+            3 => [Roles::CONDUCTOR], // plays: orchestra-projects accepted them
             4 => null, // inactive or no orchestra role
             5 => [Roles::MEMBER, Roles::ORGANIZER],
             6 => [Roles::LIBRARIAN],
+            7 => [],
         ][$userId] ?? null;
 
-        $this->assertSame([1, 2, 5, 6], Eligibility::people([1, 2, 3, 4, 5, 6], $roles, true));
-        $this->assertSame([1, 6], Eligibility::people([1, 2, 3, 4, 5, 6], $roles, false));
+        $this->assertSame([1, 2, 3, 5, 6], Eligibility::people([1, 2, 3, 4, 5, 6, 7], $roles));
     }
 }

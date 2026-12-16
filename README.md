@@ -37,8 +37,8 @@ Part of the Orchestra plugin suite. Requires
 - Rows are labelled A, B, … from the front, columns 1, 2, … from the left
 - Conductors and organizers download the seating as a PDF with names (with orchestra-core 0.8 or
   later)
-- Accepted participants are seated, conductors never; organizers by default, which can be
-  switched off per project
+- Everyone who takes part in the project (accepted in orchestra-projects) is seated, also
+  conductors and organizers who play; who plays is decided in orchestra-projects, not here
 - Privacy (GDPR): seats are part of WordPress's personal data export and erasure, and
   **Settings → Privacy** suggests a text for the privacy policy
 

@@ -41,16 +41,16 @@ final class SeatingService
     {
         $plan = $this->repository->find($project->id);
         if ($plan === null) {
-            $plan = SeatingPlan::initial($project->id, \count($this->peopleIds($project->id, true)));
+            $plan = SeatingPlan::initial($project->id, \count($this->peopleIds($project->id)));
         }
 
-        return $plan->arrangedFor($this->peopleIds($project->id, $plan->seatOrganizers));
+        return $plan->arrangedFor($this->peopleIds($project->id));
     }
 
     /**
      * @return list<int> the people to seat
      */
-    public function peopleIds(int $projectId, bool $seatOrganizers): array
+    public function peopleIds(int $projectId): array
     {
         return Eligibility::people(
             $this->projects->participantIds($projectId, ParticipationStatus::Accepted),
@@ -58,8 +58,7 @@ final class SeatingService
                 $member = $this->members->member($userId);
 
                 return $member === null || !$member->active ? null : $member->roles;
-            },
-            $seatOrganizers
+            }
         );
     }
 
@@ -90,7 +89,7 @@ final class SeatingService
         }
 
         return $this->named(
-            $this->peopleIds($plan->projectId, $plan->seatOrganizers),
+            $this->peopleIds($plan->projectId),
             $voices,
             $tones,
             $partIds,

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-seating\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 22:55+0100\n"
+"POT-Creation-Date: 2026-12-16 19:39+0100\n"
 "PO-Revision-Date: 2026-10-18 00:00+0000\n"
 "Last-Translator: Julian Nickerl\n"
 "Language-Team: German\n"
@@ -33,7 +33,9 @@ msgstr "Sitzplan"
 
 #: src/Plugin.php:129
 msgid "Orchestra Seating requires Orchestra Core 0.24 or later to be active."
-msgstr "Orchestra Seating braucht Orchestra Core 0.24 oder neuer, und es muss aktiviert sein."
+msgstr ""
+"Orchestra Seating braucht Orchestra Core 0.24 oder neuer, und es muss "
+"aktiviert sein."
 
 #: src/Privacy/PersonalData.php:44
 msgid ""
@@ -69,35 +71,35 @@ msgstr "Reihe"
 msgid "Seat"
 msgstr "Platz"
 
-#: src/Seating/SeatingInput.php:70
+#: src/Seating/SeatingInput.php:66
 msgid "Choose a project whose seating can be taken over."
 msgstr "Wähle ein Projekt, dessen Sitzplan übernommen werden kann."
 
-#: src/Seating/SeatingInput.php:74
+#: src/Seating/SeatingInput.php:70
 msgid "Nobody who is seated there takes part in this project."
 msgstr "Niemand, der dort einen Platz hat, nimmt an diesem Projekt teil."
 
-#: src/Seating/SeatingInput.php:92
+#: src/Seating/SeatingInput.php:88
 msgid "A seat is outside the grid."
 msgstr "Ein Platz liegt außerhalb des Rasters."
 
-#: src/Seating/SeatingInput.php:96
+#: src/Seating/SeatingInput.php:92
 msgid "Two people cannot sit on the same seat."
 msgstr "Zwei Personen können nicht auf demselben Platz sitzen."
 
-#: src/Seating/SeatingInput.php:167 src/Seating/SeatingInput.php:177
+#: src/Seating/SeatingInput.php:163 src/Seating/SeatingInput.php:173
 msgid "This row or column does not exist."
 msgstr "Diese Reihe oder Spalte gibt es nicht."
 
-#: src/Seating/SeatingInput.php:170 src/Seating/SeatingInput.php:209
+#: src/Seating/SeatingInput.php:166 src/Seating/SeatingInput.php:205
 msgid "The grid cannot get any larger."
 msgstr "Das Raster kann nicht größer werden."
 
-#: src/Seating/SeatingInput.php:180
+#: src/Seating/SeatingInput.php:176
 msgid "The last row or column cannot be deleted."
 msgstr "Die letzte Reihe oder Spalte kann nicht gelöscht werden."
 
-#: src/Seating/SeatingInput.php:204
+#: src/Seating/SeatingInput.php:200
 msgid "The person cannot be seated there."
 msgstr "Die Person kann dort nicht platziert werden."
 
@@ -269,27 +271,23 @@ msgstr "Nächstes Stück"
 msgid "Download PDF"
 msgstr "PDF herunterladen"
 
-#: src/Ui/SeatingTab.php:213
-msgid "Seat organizers"
-msgstr "Organisatoren setzen"
-
-#: src/Ui/SeatingTab.php:226
+#: src/Ui/SeatingTab.php:223
 msgid "Nobody has accepted yet. Everyone who registers can be seated here."
 msgstr ""
 "Noch niemand hat sich angemeldet. Alle, die sich anmelden, können hier "
 "gesetzt werden."
 
 #. translators: 1: project title, 2: its status
-#: src/Ui/SeatingTab.php:247
+#: src/Ui/SeatingTab.php:244
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
-#: src/Ui/SeatingTab.php:256
+#: src/Ui/SeatingTab.php:253
 msgid "Take over the seating of another project"
 msgstr "Sitzplan eines anderen Projekts übernehmen"
 
-#: src/Ui/SeatingTab.php:261
+#: src/Ui/SeatingTab.php:258
 msgid ""
 "Replace the current seating with the seating of the chosen project? Only "
 "people who take part in both projects are seated, and they get their voices "
@@ -300,7 +298,7 @@ msgstr ""
 "Stücken, die in beiden Programmen sind, die Stimme von dort. Alle anderen "
 "haben dann keinen Platz."
 
-#: src/Ui/SeatingTab.php:265
+#: src/Ui/SeatingTab.php:262
 msgid "Take over seating"
 msgstr "Sitzplan übernehmen"
 
@@ -310,3 +308,6 @@ msgstr "Sitzplan übernehmen"
 #~ msgstr ""
 #~ "Orchestra Seating benötigt aktive Plugins Orchestra Core 0.17, Orchestra "
 #~ "Projects 0.14, Orchestra Library und Orchestra Members."
+
+#~ msgid "Seat organizers"
+#~ msgstr "Organisatoren setzen"

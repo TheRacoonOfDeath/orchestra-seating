@@ -276,19 +276,6 @@
             }
         }
 
-        // Saving right away -------------------------------------------------------------------
-
-        Array.prototype.forEach.call(form.querySelectorAll('[data-seating-autosave]'), function (field) {
-            field.addEventListener('change', function () {
-                var save = form.querySelector('button[name="op"][value="save"]');
-                if (form.requestSubmit) {
-                    form.requestSubmit(save);
-                } else if (save) {
-                    save.click();
-                }
-            });
-        });
-
         // Short names while closed, full names while open.
         function labelOptions(select, attribute) {
             Array.prototype.forEach.call(select.options, function (option) {

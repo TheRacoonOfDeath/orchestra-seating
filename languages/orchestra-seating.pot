@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-seating\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 22:55+0100\n"
+"POT-Creation-Date: 2026-12-16 19:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -68,35 +68,35 @@ msgstr ""
 msgid "Seat"
 msgstr ""
 
-#: src/Seating/SeatingInput.php:70
+#: src/Seating/SeatingInput.php:66
 msgid "Choose a project whose seating can be taken over."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:74
+#: src/Seating/SeatingInput.php:70
 msgid "Nobody who is seated there takes part in this project."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:92
+#: src/Seating/SeatingInput.php:88
 msgid "A seat is outside the grid."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:96
+#: src/Seating/SeatingInput.php:92
 msgid "Two people cannot sit on the same seat."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:167 src/Seating/SeatingInput.php:177
+#: src/Seating/SeatingInput.php:163 src/Seating/SeatingInput.php:173
 msgid "This row or column does not exist."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:170 src/Seating/SeatingInput.php:209
+#: src/Seating/SeatingInput.php:166 src/Seating/SeatingInput.php:205
 msgid "The grid cannot get any larger."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:180
+#: src/Seating/SeatingInput.php:176
 msgid "The last row or column cannot be deleted."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:204
+#: src/Seating/SeatingInput.php:200
 msgid "The person cannot be seated there."
 msgstr ""
 
@@ -260,31 +260,27 @@ msgstr ""
 msgid "Download PDF"
 msgstr ""
 
-#: src/Ui/SeatingTab.php:213
-msgid "Seat organizers"
-msgstr ""
-
-#: src/Ui/SeatingTab.php:226
+#: src/Ui/SeatingTab.php:223
 msgid "Nobody has accepted yet. Everyone who registers can be seated here."
 msgstr ""
 
 #. translators: 1: project title, 2: its status
-#: src/Ui/SeatingTab.php:247
+#: src/Ui/SeatingTab.php:244
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: src/Ui/SeatingTab.php:256
+#: src/Ui/SeatingTab.php:253
 msgid "Take over the seating of another project"
 msgstr ""
 
-#: src/Ui/SeatingTab.php:261
+#: src/Ui/SeatingTab.php:258
 msgid ""
 "Replace the current seating with the seating of the chosen project? Only "
 "people who take part in both projects are seated, and they get their voices "
 "from it in the pieces both programs share. Everyone else is not seated."
 msgstr ""
 
-#: src/Ui/SeatingTab.php:265
+#: src/Ui/SeatingTab.php:262
 msgid "Take over seating"
 msgstr ""

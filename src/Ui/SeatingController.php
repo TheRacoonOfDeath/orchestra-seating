@@ -66,7 +66,7 @@ final class SeatingController
         [$plan, $errors] = SeatingInput::apply(
             $input,
             $this->seating->plan($project),
-            fn (bool $seatOrganizers): array => $this->seating->peopleIds($project->id, $seatOrganizers),
+            $this->seating->peopleIds($project->id),
             fn (int $sourceId): ?SeatingPlan => isset($sources[$sourceId]) ? $this->seating->savedPlan($sourceId) : null
         );
         if ($errors !== []) {
@@ -81,7 +81,7 @@ final class SeatingController
         if ($voicesEditable) {
             $changes = SeatingInput::voiceChanges(
                 $input,
-                $this->seating->peopleIds($project->id, $plan->seatOrganizers),
+                $this->seating->peopleIds($project->id),
                 $this->projects->programPieceIds($project->id)
             );
             Notices::errors($this->seating->changeVoices($project, $changes, \get_current_user_id()));

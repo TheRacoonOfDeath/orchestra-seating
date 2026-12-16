@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Orchestra\Seating\Seating;
 
 /**
- * The seating of a project: the grid, whether organizers are seated, and the seats. It does not
+ * The seating of a project: the grid and the seats. It does not
  * depend on a piece: the voices of every piece of the program can be shown on it.
  */
 final class SeatingPlan
@@ -16,7 +16,6 @@ final class SeatingPlan
     public function __construct(
         public readonly int $projectId,
         public readonly GridSize $grid,
-        public readonly bool $seatOrganizers,
         public readonly array $seats,
         /** Whether the plan has been saved; a new plan is only a suggestion */
         public readonly bool $saved = false,
@@ -25,7 +24,7 @@ final class SeatingPlan
 
     public static function initial(int $projectId, int $people): self
     {
-        return new self($projectId, GridSize::initial($people), true, []);
+        return new self($projectId, GridSize::initial($people), []);
     }
 
     /**
@@ -34,12 +33,10 @@ final class SeatingPlan
     public function with(
         ?GridSize $grid = null,
         ?array $seats = null,
-        ?bool $seatOrganizers = null,
     ): self {
         return new self(
             $this->projectId,
             $grid ?? $this->grid,
-            $seatOrganizers ?? $this->seatOrganizers,
             $seats ?? $this->seats,
             $this->saved
         );

@@ -9,10 +9,14 @@ projects, participation, program and assignments through `ProjectsService`, memb
 
 ## Rules
 
-- **Who is seated:** the accepted participants of the project who are active and have the role
-  Member, Librarian (orchestra-core 0.17, a member who also maintains the library; seated like a
-  member) or Organizer. Conductors are never seated. Organizers are seated by default; the switch
-  "Seat organizers" leaves them out for the project.
+- **Who is seated:** the accepted participants of the project who are active and have an orchestra
+  role (`Seating\Eligibility`). Whether someone plays is decided by their participation in
+  orchestra-projects: members, librarians, conductors and organizers respond, and since
+  orchestra-projects 0.57 the project form says whether its conductors and organizers (the staff)
+  play. Until 0.19 conductors were never seated and a switch "Seat organizers" per project left the
+  organizers out; it was removed in 0.20, because whether someone plays belongs to the
+  participation, not to the seating. With an older orchestra-projects conductors never accept, so
+  they are not seated.
 - **Voices:** the seating does not depend on a piece. Every seat shows the person's part in one
   piece of the program; the arrows above the grid step through the pieces (in program order,
   starting with the first), and only the voices change. People without a part in that piece show
@@ -94,7 +98,7 @@ projects, participation, program and assignments through `ProjectsService`, memb
   standing seating of all members (project ID 0) that a project could take over with "Apply master
   seating". The conductors did not find it useful, so it was removed; updating deletes the saved
   master seating (schema version 3).
-- **People who no longer take part** (declined, inactive, organizers switched off, deleted) are
+- **People who no longer take part** (declined, no longer playing, inactive, deleted) are
   not shown, and their seats are dropped the next time the seating is saved. The seating of a
   completed project is not saved again, so such seats stay there, hidden, until the account is
   erased or deleted.
@@ -131,8 +135,8 @@ the grid:
   while "Not seated" is hidden; a cancelled touch changes nothing
 - keyboard: Enter or Space picks a person up, the arrow keys move between the seats, Enter or
   Space places them, Delete or Backspace unseats them, Escape cancels
-- changing "Seat organizers" saves right away; everything else (moves, voices) is only saved with
-  "Save seating" or another button of the form. Leaving the page with unsaved changes asks first
+- moves and voices are only saved with "Save seating" or another button of the form (until 0.19
+  the switch "Seat organizers" saved right away). Leaving the page with unsaved changes asks first
   (orchestra-core 0.19; `seating.js` dispatches `orchestra:change` when it moves people, since that
   changes the hidden selects without input events)
 - the number of seated people above the grid ("3 of 12 people seated", `data-seating-seated`)
@@ -169,12 +173,14 @@ the editor must be saved before they appear in the PDF.
 
 | Table | Content |
 |---|---|
-| `{prefix}orchestra_seating_plans` | per project: `grid_rows`, `grid_columns`, `seat_organizers`, `updated_at` |
+| `{prefix}orchestra_seating_plans` | per project: `grid_rows`, `grid_columns`, `updated_at` |
 | `{prefix}orchestra_seating_seats` | `project_id`, `user_id`, `seat_row`, `seat_column`; one seat per person and cell |
 
 The schema version is stored in the option `orchestra_seating_schema_version`. Version 2 dropped
 the column `piece_id` of version 1, when the seating stopped storing a piece. Version 3 deletes the
-master seating (`project_id` 0), which was removed in 0.16.
+master seating (`project_id` 0), which was removed in 0.16. Version 4 (0.20) drops the column
+`seat_organizers` of the removed switch "Seat organizers"; projects where it was off then show their
+accepted organizers in "Not seated".
 
 - Deleting a project or a user deletes their seating or seats.
 - **Tools → Export / Erase Personal Data** export and delete a user's seats, in every project.

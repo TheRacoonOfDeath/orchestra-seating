@@ -12,7 +12,7 @@ use wpdb;
 final class Schema
 {
     /** Increase whenever a table definition changes; dbDelta() applies the difference. */
-    public const VERSION = 3;
+    public const VERSION = 4;
 
     public const OPTION_VERSION = 'orchestra_seating_schema_version';
 
@@ -46,7 +46,6 @@ final class Schema
   project_id bigint(20) unsigned NOT NULL,
   grid_rows int(11) NOT NULL,
   grid_columns int(11) NOT NULL,
-  seat_organizers tinyint(1) NOT NULL DEFAULT 1,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (project_id)
 ) {$charsetCollate};");
@@ -74,6 +73,14 @@ final class Schema
         // Version 3: the master seating (project ID 0) was removed.
         $this->wpdb->delete($this->seatsTable(), ['project_id' => 0], ['%d']);
         $this->wpdb->delete($this->plansTable(), ['project_id' => 0], ['%d']);
+
+        // Version 4: the switch "Seat organizers" was removed; orchestra-projects decides who plays.
+        $organizersColumn = $this->wpdb->get_var(
+            $this->wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $this->plansTable(), 'seat_organizers')
+        );
+        if ($organizersColumn !== null) {
+            $this->wpdb->query("ALTER TABLE {$this->plansTable()} DROP COLUMN seat_organizers");
+        }
 
         \update_option(self::OPTION_VERSION, self::VERSION, true);
     }
