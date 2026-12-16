@@ -212,12 +212,17 @@
     display: none;
 }
 
-/* The voice as a select in the editor: as small as the text it replaces. */
+/*
+ * The voice as a select in the editor: as small as the text it replaces. Themes give selects a
+ * fixed height and line height (Astra: 40px and 24px), which would fill most of the seat.
+ */
 .orchestra .orchestra-seating__voice-select {
     background: color-mix(in srgb, Canvas 70%, transparent);
     border-color: color-mix(in srgb, currentColor 22%, transparent);
     cursor: pointer;
     font-size: 0.75rem;
+    height: auto;
+    line-height: 1.2;
     max-width: 100%;
     min-height: 0;
     padding: 0.1rem 0.2rem;

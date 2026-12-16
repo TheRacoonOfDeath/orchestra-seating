@@ -40,8 +40,9 @@ projects, participation, program and assignments through `ProjectsService`, memb
 - **Short names:** seats are small, so the voices on them use the short names of the instruments
   of orchestra-library 0.11 (`LibraryService::shortName()`): "Solo Git 1" instead of
   "Solo Gitarre 1"; the full voice appears when pointed at. In the editor, the closed select shows
-  the short names and the open one the full names. Instruments without a short name, and an older
-  orchestra-library, show the full voice.
+  the short names and the open one the full names; it is only as tall as its text, whatever height
+  the theme gives selects. Instruments without a short name, and an older orchestra-library, show
+  the full voice.
 - **Changed parts:** in "Parts assigned", the editor shows the notice of the assignments tab
   above the seating: "The parts of N members changed since the members were last informed.",
   with "Inform members about changes" (the review, which replaces the seating until it is sent
