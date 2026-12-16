@@ -19,8 +19,8 @@ Part of the Orchestra plugin suite. Requires
   abgeschlossen")
 - Conductors and organizers change a person's voice right on their seat with a dropdown of the
   piece's parts; it changes the assignment in the project (with orchestra-projects 0.27 or later,
-  while the project is neither a draft nor completed). The part a person played last
-  time is green, a part they played before yellow. The new color and outline show right away; moves
+  while the project is neither a draft nor completed). The parts are grouped under "Played last
+  time" (green), "Played before" (yellow) and "Never played". The new color and outline show right away; moves
   and voices are saved together with "Save seating", and leaving the page with unsaved changes
   asks first (orchestra-core 0.19)
 - Conductors and organizers see a small "new" tag on everyone who plays their first project

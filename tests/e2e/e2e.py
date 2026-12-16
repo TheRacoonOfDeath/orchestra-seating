@@ -298,6 +298,17 @@ mia_select = re.search(rf'<select[^>]*name="voice\[{PIRATES}\]\[{ids["mia"]}\]"[
 check(mia_select is not None and re.search(rf'value="{HORN1}"[^>]*selected', mia_select.group(0)) is not None
       and field(form, f"voice_was[{PIRATES}][{ids['mia']}]") == str(HORN1),
       "conductors choose the voices in the seating with a select per piece")
+
+
+def option_groups(page, user):
+    """[(group label, [part names])] of a person's voice select"""
+    select = re.search(rf'<select[^>]*name="voice\[{PIRATES}\]\[{ids[user]}\]"[^>]*>.*?</select>', page, flags=re.S)
+    return [(label, re.findall(r'<option value="\d+"[^>]*>([^<]+)', options)) for label, options
+            in re.findall(r'<optgroup label="([^"]+)">(.*?)</optgroup>', select.group(0), flags=re.S)] if select else []
+
+
+check(option_groups(form, "mia") == [("Never played", ["Horn 1", "Horn 2"])],
+      "without any history, the voices are still headed \"Never played\" as a reminder")
 check(re.search(rf'<option value="{HORN1}"[^>]*data-seating-tone="\d+" data-seating-color="\d+"'
                 rf' data-seating-short="[^"]+" data-seating-long="[^"]+"', mia_select.group(0)) is not None
       and '<option value="" data-seating-tone="">' in mia_select.group(0),
@@ -320,6 +331,9 @@ def option_class(page, user, part):
 check(option_class(played_page, "mia", HORN2) == "last" and option_class(played_page, "mia", HORN1) == "earlier"
       and option_class(played_page, "lena", HORN1) == "",
       "the voice select is green for the part played last time, yellow for one played before")
+check(option_groups(played_page, "mia") == [("Played last time", ["Horn 2"]), ("Played before", ["Horn 1"])]
+      and option_groups(played_page, "lena") == [("Never played", ["Horn 1", "Horn 2"])],
+      "the voices are grouped by what the person played before; empty groups are left out")
 
 
 def option_order(page, user):

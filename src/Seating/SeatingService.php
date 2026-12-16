@@ -151,7 +151,7 @@ final class SeatingService
     }
 
     /**
-     * The parts the people played in other projects, to color the voice choices: `true` for the part
+     * The parts the people played in other projects, to group the voice choices: `true` for the part
      * they played last time, `false` for parts they played before. Empty with an orchestra-projects
      * older than 0.30 or for users who may not see the assignment history.
      *

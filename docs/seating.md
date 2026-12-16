@@ -28,12 +28,14 @@ projects, participation, program and assignments through `ProjectsService`, memb
   orchestra-projects (`ProjectsService::setPart()`, orchestra-projects 0.27), with the rules of
   the assignments tab: only while the project is neither a draft nor completed, and
   only for users who may manage assignments (`orchestra_projects_assignment_manage`). Otherwise,
-  and with an older orchestra-projects, the voices are shown as text. In the select, the part the
-  person played last time in another project is green and listed first, then the parts they
-  played before that in yellow, then the others, each group by name
-  (`ProjectsService::playedParts()`, orchestra-projects 0.30; only for users with
-  `orchestra_projects_assignment_history_read`). Browsers that show their own picker may ignore
-  the colors.
+  and with an older orchestra-projects, the voices are shown as text. In the select, the parts are
+  grouped (`<optgroup>`, since 0.21): "Played last time" (the part of the person's latest
+  assignment of the piece in another project, green), "Played before" (parts they played before
+  that, yellow) and "Never played", each by name (`ProjectsService::playedParts()`,
+  orchestra-projects 0.30; only for users with `orchestra_projects_assignment_history_read`).
+  Empty groups are left out, but a single group keeps its heading as a reminder of the history.
+  The headings carry the meaning, since browsers that show their own picker may ignore the colors.
+  Without the history, the parts are listed by name without groups.
 - **New members:** conductors and organizers (`orchestra_seating_plan_manage` together with
   `orchestra_projects_participation_read_others`) see a small "new" tag ("neu", title "new member")
   in the top right corner of everyone who plays their first project, i.e. accepted no project that

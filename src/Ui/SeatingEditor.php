@@ -51,7 +51,7 @@ final class SeatingEditor
      * @param array<int, list<VoiceChoice>> $voiceChoices piece ID => parts; empty if the voices
      *        cannot be changed here
      * @param array<int, array<int, array<int, bool>>> $played piece ID => user ID => part ID => whether
-     *        the person played it last time (true) or before (false), to color the voice choices
+     *        the person played it last time (true) or before (false), to group the voice choices
      */
     public static function form(
         string $action,
@@ -346,7 +346,7 @@ final class SeatingEditor
                     $title,
                     $voiceChoices[$id],
                     $attributes,
-                    $played[$id][$person->userId] ?? []
+                    isset($played[$id]) ? $played[$id][$person->userId] ?? [] : null
                 )
                 : self::voiceText($voice, $person->shortVoice($id), $attributes);
         }
@@ -385,14 +385,16 @@ final class SeatingEditor
 
     /**
      * The voice of a person in a piece as a select of its parts. The hidden field keeps the part
-     * shown when the page was loaded, so that only changed voices are saved. The part the person
-     * played last time is green and listed first, then the parts they played before in yellow, then
-     * the others; each group by name. Every option carries the tone of its part, so that seating.js
-     * shows the new color and lines right away, and its short name, which seating.js shows while the
-     * select is closed.
+     * shown when the page was loaded, so that only changed voices are saved. With the assignment
+     * history, the parts are grouped under "Played last time" (green), "Played before" (yellow) and
+     * "Never played", each by name; empty groups are left out, a single one keeps its heading as a
+     * reminder. Without it, the parts are listed by name. Every option carries the tone of its part,
+     * so that seating.js shows the new color and lines right away, and its short name, which
+     * seating.js shows while the select is closed.
      *
      * @param list<VoiceChoice> $choices
-     * @param array<int, bool> $played part ID => whether the person played it last time
+     * @param array<int, bool>|null $played part ID => whether the person played it last time; null
+     *        without the assignment history
      */
     private static function voiceSelect(
         Person $person,
@@ -400,25 +402,39 @@ final class SeatingEditor
         string $title,
         array $choices,
         string $attributes,
-        array $played = [],
+        ?array $played = null,
     ): string {
         $current = $person->part($pieceId);
-        $options = '<option value="" data-seating-tone="">—</option>';
-        // Green first, then yellow, then the others; by name within each group.
-        $rank = static fn (VoiceChoice $choice): int => match ($played[$choice->partId] ?? null) {
-            true => 0,
-            false => 1,
-            null => 2,
-        };
-        \usort($choices, static fn (VoiceChoice $a, VoiceChoice $b): int => $rank($a) <=> $rank($b)
-            ?: \strnatcasecmp($a->name, $b->name));
+        \usort($choices, static fn (VoiceChoice $a, VoiceChoice $b): int => \strnatcasecmp($a->name, $b->name));
+        $groups = ['last' => [], 'earlier' => [], 'never' => []];
         foreach ($choices as $choice) {
-            $class = !isset($played[$choice->partId]) ? ''
-                : ' class="orchestra-seating__played--' . ($played[$choice->partId] ? 'last' : 'earlier') . '"';
-            $options .= '<option value="' . $choice->partId . '"' . $class . self::tone($choice->tone)
+            $state = match ($played[$choice->partId] ?? null) {
+                true => 'last',
+                false => 'earlier',
+                null => 'never',
+            };
+            $class = $state === 'never' ? '' : ' class="orchestra-seating__played--' . $state . '"';
+            $groups[$state][] = '<option value="' . $choice->partId . '"' . $class . self::tone($choice->tone)
                 . ' data-seating-short="' . \esc_attr($choice->shortOrName()) . '" data-seating-long="'
                 . \esc_attr($choice->name) . '"' . \selected($current, $choice->partId, false) . '>'
                 . \esc_html($choice->name) . '</option>';
+        }
+
+        $options = '<option value="" data-seating-tone="">—</option>';
+        if ($played === null) {
+            $options .= \implode('', $groups['never']);
+        } else {
+            $labels = [
+                'last' => \__('Played last time', 'orchestra-seating'),
+                'earlier' => \__('Played before', 'orchestra-seating'),
+                'never' => \__('Never played', 'orchestra-seating'),
+            ];
+            foreach ($groups as $state => $group) {
+                if ($group !== []) {
+                    $options .= '<optgroup label="' . \esc_attr($labels[$state]) . '">' . \implode('', $group)
+                        . '</optgroup>';
+                }
+            }
         }
         $key = '[' . $pieceId . '][' . $person->userId . ']';
 
