@@ -206,7 +206,8 @@ final class SeatingTab
 
         return '<div class="orchestra-seating__voices" id="' . self::PIECES_ID . '" data-seating-voices="'
             . \esc_attr((string) \wp_json_encode($labels)) . '" data-seating-current="' . $pieceId . '">'
-            . '<div class="orchestra-seating__voices-bar">'
+            . '<div class="orchestra-seating__voices-bar'
+            . ($toggle === '' ? '' : ' orchestra-seating__voices-bar--button') . '">'
             . ($toggle === '' ? '' : '<div class="orchestra-seating__piece-plan">' . $toggle . '</div>')
             . '<div class="orchestra-seating__stepper">'
             . (\count($ids) > 1 ? $step(-1, '‹', \__('Previous piece', 'orchestra-seating')) : '')

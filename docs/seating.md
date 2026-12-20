@@ -29,8 +29,14 @@ projects, participation, program and assignments through `ProjectsService`, memb
   "Clear seating"). On such a piece the button is "Switch back to project seating": it asks first
   and deletes the seating of the piece, which then uses the project seating again. The seating of a
   piece is shown in a frame in the accent color with "Piece-specific seating" on its top edge, for
-  members too, so that it is not mistaken for the project seating. Where the card is narrow, the
-  button stands above the arrows. Eligibility is the same for every seating: people who accept
+  members too, so that it is not mistaken for the project seating. On phones the button stands
+  above the arrows.
+- **Centered on the seats:** the title of the piece with its arrows, "Conductor" and the hint
+  "Swipe or scroll sideways …" are centered on the seats, not on the card: they leave out what
+  stands left of the seats (the row letters, in the editor also the buttons;
+  `--orchestra-seating-lead` in `seating.css`). Next to the button (10rem), the empty column right
+  of the arrows is that much narrower. Members have no button, so their title has the whole width.
+  In 0.22.0 their title was squeezed into the button's column. Eligibility is the same for every seating: people who accept
   later wait in "Not seated" of each. A piece removed from the program keeps its seating, unused,
   until it is added again or the project is deleted. Until 0.21 a project had only one seating.
 - **Changing voices:** in the editor, the voice of every person is a select of the parts of the

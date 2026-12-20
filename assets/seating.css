@@ -13,6 +13,18 @@
     /* Opaque, so that the lines do not get darker where they overlap at the corners. */
     --orchestra-seating-split: color-mix(in srgb, currentColor 70%, Canvas);
     --orchestra-seating-line: color-mix(in srgb, currentColor 22%, transparent);
+    /*
+     * What stands left of the seats (the row letters, in the editor also the buttons): "Conductor"
+     * starts after it, and the title of the piece and the hint below the grid move by it, so that all
+     * three are centered on the seats.
+     */
+    --orchestra-seating-lead: calc(var(--orchestra-seating-label) + var(--orchestra-seating-gap));
+}
+
+.orchestra-seating--edit {
+    --orchestra-seating-lead: calc(
+        var(--orchestra-seating-control) + var(--orchestra-seating-label) + 2 * var(--orchestra-seating-gap)
+    );
 }
 
 /*
@@ -83,6 +95,7 @@
 
 .orchestra-seating__scroll-hint {
     font-size: 0.85em;
+    padding-left: var(--orchestra-seating-lead);
     text-align: center;
 }
 
@@ -130,10 +143,6 @@
         var(--orchestra-seating-control)
         repeat(var(--orchestra-seating-rows, 1), var(--orchestra-seating-size))
         auto;
-}
-
-.orchestra-seating__grid--edit + .orchestra-seating__front {
-    margin-left: calc(var(--orchestra-seating-control) + var(--orchestra-seating-label) + 2 * var(--orchestra-seating-gap));
 }
 
 .orchestra-seating__control {
@@ -212,8 +221,10 @@
 /* The arrows that step through the pieces; only the voices on the seats change. */
 /*
  * The pieces above the grid: the button for a seating of the piece's own flush left, the arrows and
- * the title next to it. The button has a fixed width (its label may wrap), so the arrows stay in
- * place whichever label it shows. On phones the button stands above the arrows.
+ * the title in the middle, centered on the seats like "Conductor": they move right by half of what
+ * stands left of the seats; next to the button, the empty column on the right is narrower than the
+ * button's by that much. The button has a fixed width (its label may wrap), so the arrows stay in place
+ * whichever label it shows. On phones the button stands above the arrows.
  */
 .orchestra-seating__voices {
     container-type: inline-size;
@@ -231,9 +242,14 @@
 }
 
 @container (min-width: 32rem) {
-    .orchestra-seating__voices-bar {
+    .orchestra-seating__voices-bar--button {
         display: grid;
-        grid-template-columns: 11rem minmax(0, 1fr);
+        grid-template-columns: 10rem minmax(0, 1fr) calc(10rem - var(--orchestra-seating-lead));
+    }
+
+    .orchestra-seating__voices-bar--button .orchestra-seating__stepper {
+        grid-column: 2;
+        padding-left: 0;
     }
 
     .orchestra-seating__piece-plan .orchestra-button {
@@ -245,9 +261,11 @@
 
 .orchestra-seating__stepper {
     align-items: center;
+    box-sizing: border-box;
     display: flex;
     gap: 0.6rem;
     justify-content: center;
+    padding-left: var(--orchestra-seating-lead);
     width: 100%;
 }
 
@@ -342,7 +360,7 @@
     color: var(--orchestra-muted);
     font-size: 0.8rem;
     letter-spacing: 0.08em;
-    margin-left: calc(var(--orchestra-seating-label) + var(--orchestra-seating-gap));
+    margin-left: var(--orchestra-seating-lead);
     margin-top: 0.4rem;
     padding-top: 0.3rem;
     text-align: center;
