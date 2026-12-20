@@ -31,6 +31,9 @@ final class SeatingTab
     /** The piece whose voices are shown first, as a query parameter of the tab */
     public const PIECE_PARAMETER = 'seating_piece';
 
+    /** The anchor of the pieces above the grid, so that stepping to another seating keeps them in view */
+    private const PIECES_ID = 'orchestra-seating-pieces';
+
     public function __construct(private readonly SeatingService $seating, private readonly string $pluginFile)
     {
     }
@@ -113,21 +116,29 @@ final class SeatingTab
         }
 
         SeatingEditor::enqueue($this->pluginFile);
-        $plan = $this->seating->plan($project);
+        $pieces = $this->seating->programPieces($project->id);
+        $requested = \absint(\is_string($_GET[self::PIECE_PARAMETER] ?? null) ? $_GET[self::PIECE_PARAMETER] : 0);
+        $pieceId = isset($pieces[$requested]) ? $requested : \array_key_first($pieces);
+        // The shown piece has a seating of its own, or uses the project seating.
+        $ownPieceIds = $this->seating->ownPieceIds($project->id);
+        $plan = $this->seating->plan(
+            $project,
+            $pieceId !== null && \in_array($pieceId, $ownPieceIds, true) ? $pieceId : null
+        );
         // Who plays their first project, for conductors and organizers (also in completed projects).
         $new = \current_user_can(Capabilities::PLAN_MANAGE) ? $this->seating->newMemberIds($project->id) : [];
         $people = [];
         foreach ($this->seating->people($plan) as $person) {
             $people[$person->userId] = isset($new[$person->userId]) ? $person->asNew() : $person;
         }
-        $pieces = $this->seating->programPieces($project->id);
-        $requested = \absint(\is_string($_GET[self::PIECE_PARAMETER] ?? null) ? $_GET[self::PIECE_PARAMETER] : 0);
-        $pieceId = isset($pieces[$requested]) ? $requested : \array_key_first($pieces);
 
         if (!\current_user_can(Capabilities::PLAN_MANAGE) || $project->status === ProjectStatus::Completed) {
-            return self::pdfButton($project) . '<div class="orchestra-card orchestra-seating orchestra-stack"'
-                . ' data-seating>' . self::voices($pieces, $pieceId, $tabUrl, false)
-                . SeatingEditor::grid($plan, $people, false, $pieces, $pieceId) . '</div>';
+            return self::pdfButton($project) . SeatingEditor::framed(
+                $plan,
+                '<div class="orchestra-card orchestra-seating orchestra-stack" data-seating>'
+                    . self::voices($pieces, $pieceId, $tabUrl, $ownPieceIds, false)
+                    . SeatingEditor::grid($plan, $people, false, $pieces, $pieceId) . '</div>'
+            );
         }
 
         $changes = $this->seating->partChanges($project);
@@ -136,17 +147,25 @@ final class SeatingTab
         }
 
         return self::pdfButton($project) . $changes
-            . $this->editor($project, $plan, $people, $pieces, $pieceId, $tabUrl);
+            . $this->editor($project, $plan, $people, $pieces, $pieceId, $ownPieceIds, $tabUrl);
     }
 
     /**
-     * Steps through the pieces of the program; only the voices on the seats change. Without
-     * JavaScript the arrows are links that reload the tab with the piece.
+     * Steps through the pieces of the program; only the voices on the seats change, and the seating
+     * where a piece has its own. Without JavaScript the arrows are links that reload the tab with
+     * the piece. In the editor, a button on the left gives the shown piece a seating of its own, or
+     * switches it back to the project seating.
      *
      * @param array<int, string> $pieces
+     * @param list<int> $ownPieceIds The pieces with a seating of their own
      */
-    private static function voices(array $pieces, ?int $pieceId, string $tabUrl, bool $editable): string
-    {
+    private static function voices(
+        array $pieces,
+        ?int $pieceId,
+        string $tabUrl,
+        array $ownPieceIds,
+        bool $editable,
+    ): string {
         if ($pieceId === null) {
             return $editable ? '<p class="orchestra-muted">'
                 . \esc_html__('Add pieces to the program to show the voices.', 'orchestra-seating') . '</p>' : '';
@@ -156,7 +175,7 @@ final class SeatingTab
         $index = (int) \array_search($pieceId, $ids, true);
         $labels = [];
         foreach ($ids as $position => $id) {
-            $labels[] = ['id' => $id, 'label' => \sprintf(
+            $labels[] = ['id' => $id, 'own' => \in_array($id, $ownPieceIds, true), 'label' => \sprintf(
                 /* translators: 1: piece title, 2: its position in the program, 3: number of pieces */
                 \__('Voices in %1$s (%2$d of %3$d)', 'orchestra-seating'),
                 $pieces[$id],
@@ -168,16 +187,33 @@ final class SeatingTab
             $target = $ids[($index + $offset + \count($ids)) % \count($ids)];
 
             return '<a class="orchestra-button small" href="'
-                . \esc_url(\add_query_arg(self::PIECE_PARAMETER, $target, $tabUrl)) . '" data-seating-step="'
-                . $offset . '" aria-label="' . \esc_attr($label) . '">' . $symbol . '</a>';
+                . \esc_url(\add_query_arg(self::PIECE_PARAMETER, $target, $tabUrl) . '#' . self::PIECES_ID)
+                . '" data-seating-step="' . $offset . '" aria-label="' . \esc_attr($label) . '">' . $symbol . '</a>';
+        };
+        $own = \in_array($pieceId, $ownPieceIds, true);
+        $toggle = match (true) {
+            !$editable => '',
+            $own => '<button type="submit" class="orchestra-button small" name="' . SeatingInput::FIELD_OPERATION
+                . '" value="' . SeatingInput::PIECE_PROJECT . '" data-orchestra-confirm="' . \esc_attr__(
+                    'Delete the seating of this piece? The piece then uses the project seating again.',
+                    'orchestra-seating'
+                ) . '">' . \esc_html__('Switch back to project seating', 'orchestra-seating') . '</button>',
+            default => '<button type="submit" class="orchestra-button small" name="'
+                . SeatingInput::FIELD_OPERATION . '" value="' . SeatingInput::PIECE_OWN . '-' . $pieceId . '"'
+                . ' data-seating-own-piece>'
+                . \esc_html__('Make a piece-specific seating', 'orchestra-seating') . '</button>',
         };
 
-        return '<div class="orchestra-seating__voices" data-seating-voices="'
+        return '<div class="orchestra-seating__voices" id="' . self::PIECES_ID . '" data-seating-voices="'
             . \esc_attr((string) \wp_json_encode($labels)) . '" data-seating-current="' . $pieceId . '">'
+            . '<div class="orchestra-seating__voices-bar">'
+            . ($toggle === '' ? '' : '<div class="orchestra-seating__piece-plan">' . $toggle . '</div>')
+            . '<div class="orchestra-seating__stepper">'
             . (\count($ids) > 1 ? $step(-1, '‹', \__('Previous piece', 'orchestra-seating')) : '')
             . '<span class="orchestra-seating__piece" aria-live="polite" data-seating-piece>'
             . \esc_html($labels[$index]['label']) . '</span>'
-            . (\count($ids) > 1 ? $step(1, '›', \__('Next piece', 'orchestra-seating')) : '') . '</div>';
+            . (\count($ids) > 1 ? $step(1, '›', \__('Next piece', 'orchestra-seating')) : '')
+            . '</div></div></div>';
     }
 
     /**
@@ -199,6 +235,7 @@ final class SeatingTab
     /**
      * @param array<int, Person> $people
      * @param array<int, string> $pieces
+     * @param list<int> $ownPieceIds
      */
     private function editor(
         Project $project,
@@ -206,16 +243,21 @@ final class SeatingTab
         array $people,
         array $pieces,
         ?int $pieceId,
+        array $ownPieceIds,
         string $tabUrl,
     ): string {
-        $settings = $this->copy($project);
+        $settings = $this->copy($project, $plan);
 
         return SeatingEditor::form(
             SeatingController::ACTION,
             SeatingController::nonceAction($project->id),
-            ['project' => $project->id, 'redirect_to' => $tabUrl],
+            [
+                'project' => $project->id,
+                SeatingInput::FIELD_PIECE => $plan->pieceId ?? 0,
+                'redirect_to' => $pieceId === null ? $tabUrl : \add_query_arg(self::PIECE_PARAMETER, $pieceId, $tabUrl),
+            ],
             $settings,
-            self::voices($pieces, $pieceId, $tabUrl, true),
+            self::voices($pieces, $pieceId, $tabUrl, $ownPieceIds, true),
             $plan,
             $people,
             $pieces,
@@ -227,10 +269,10 @@ final class SeatingTab
     }
 
     /**
-     * Takes over the seating of another project: a select of the projects with a saved seating and
-     * a button that asks first. Choosing a project alone changes nothing.
+     * Takes over the seating of another project into the shown seating: a select of the projects
+     * with a saved seating and a button that asks first. Choosing a project alone changes nothing.
      */
-    private function copy(Project $project): string
+    private function copy(Project $project, SeatingPlan $plan): string
     {
         $sources = $this->seating->copySources($project);
         if ($sources === []) {
@@ -254,11 +296,18 @@ final class SeatingTab
             '<select id="' . \esc_attr($id) . '" name="' . SeatingInput::FIELD_COPY_PROJECT . '"'
                 . ' data-orchestra-no-unsaved>' . $options . '</select>'
         ) . '<button type="submit" class="orchestra-button small" name="' . SeatingInput::FIELD_OPERATION
-            . '" value="' . SeatingInput::COPY . '" data-orchestra-confirm="' . \esc_attr__(
-                'Replace the current seating with the seating of the chosen project? Only people who take part'
-                    . ' in both projects are seated, and they get their voices from it in the pieces both programs'
-                    . ' share. Everyone else is not seated.',
-                'orchestra-seating'
-            ) . '">' . \esc_html__('Take over seating', 'orchestra-seating') . '</button></div>';
+            . '" value="' . SeatingInput::COPY . '" data-orchestra-confirm="' . \esc_attr($plan->pieceId === null
+                ? \__(
+                    'Replace the current seating with the seating of the chosen project? Only people who take part'
+                        . ' in both projects are seated, and they get their voices from it in the pieces both'
+                        . ' programs share. Everyone else is not seated.',
+                    'orchestra-seating'
+                )
+                : \__(
+                    'Replace the seating of this piece with the seating of the chosen project for this piece? Only'
+                        . ' people who take part in both projects are seated, and they get their voices in this piece'
+                        . ' from it. Everyone else is not seated.',
+                    'orchestra-seating'
+                )) . '">' . \esc_html__('Take over seating', 'orchestra-seating') . '</button></div>';
     }
 }

@@ -122,6 +122,43 @@ final class SeatingInputTest extends TestCase
         $this->assertSame(9, $plan->projectId);
     }
 
+    public function testTakesOverIntoTheSeatingOfAPiece(): void
+    {
+        $piecePlan = $this->plan->forPiece(12);
+        $source = new SeatingPlan(5, new GridSize(1, 1), [new Seat(2, 1, 1)], true, 12);
+
+        [$plan] = SeatingInput::apply(
+            ['op' => 'copy', 'copy_project' => '5'],
+            $piecePlan,
+            [1, 2],
+            static fn (int $projectId): SeatingPlan => $source
+        );
+
+        $this->assertSame([[2, 1, 1]], self::seats($plan));
+        $this->assertSame(12, $plan->pieceId, 'it stays the seating of the piece');
+    }
+
+    public function testKeepsTheSeatsWhenAPieceGetsItsOwnSeating(): void
+    {
+        [$plan, $errors] = $this->apply(['op' => 'piece_own-12', 'seat' => [1 => '2-2']]);
+
+        $this->assertSame([], $errors);
+        $this->assertSame([[1, 2, 2]], self::seats($plan), 'the project seating is saved first');
+    }
+
+    public function testReadsThePieceOfTheFormAndOfTheButton(): void
+    {
+        $this->assertSame(12, SeatingInput::piece(['piece' => '12']));
+        $this->assertNull(SeatingInput::piece(['piece' => '0']), 'the project seating');
+        $this->assertNull(SeatingInput::piece(['piece' => '-3']));
+        $this->assertNull(SeatingInput::piece([]));
+
+        $this->assertSame(12, SeatingInput::ownPiece('piece_own-12'));
+        $this->assertNull(SeatingInput::ownPiece('piece_own-'));
+        $this->assertNull(SeatingInput::ownPiece('piece_project'));
+        $this->assertNull(SeatingInput::ownPiece(['piece_own-12']));
+    }
+
     public function testRefusesToTakeOverAnUnknownSeating(): void
     {
         $people = [1, 2, 3];

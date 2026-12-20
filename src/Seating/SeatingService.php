@@ -35,16 +35,51 @@ final class SeatingService
 
     /**
      * The saved seating, or a new one with a grid large enough for everyone. Seats of people who no
-     * longer take part are left out.
+     * longer take part are left out. With a piece of the program that has a seating of its own,
+     * that seating; otherwise the project seating, which every other piece uses.
      */
-    public function plan(Project $project): SeatingPlan
+    public function plan(Project $project, ?int $pieceId = null): SeatingPlan
     {
-        $plan = $this->repository->find($project->id);
+        $plan = $pieceId !== null && \in_array($pieceId, $this->ownPieceIds($project->id), true)
+            ? $this->repository->find($project->id, $pieceId)
+            : $this->repository->find($project->id);
         if ($plan === null) {
             $plan = SeatingPlan::initial($project->id, \count($this->peopleIds($project->id)));
         }
 
         return $plan->arrangedFor($this->peopleIds($project->id));
+    }
+
+    /**
+     * The pieces of the program with a seating of their own, in program order. Seatings of pieces
+     * that were removed from the program are kept, but not used, until the piece is added again.
+     *
+     * @return list<int>
+     */
+    public function ownPieceIds(int $projectId): array
+    {
+        $own = $this->repository->pieceIdsWithPlan($projectId);
+
+        return \array_values(\array_filter(
+            $this->projects->programPieceIds($projectId),
+            static fn (int $pieceId): bool => \in_array($pieceId, $own, true)
+        ));
+    }
+
+    /**
+     * Gives a piece a seating of its own, starting as a copy of the project seating.
+     */
+    public function createPiecePlan(Project $project, int $pieceId): void
+    {
+        $this->repository->save($this->plan($project)->forPiece($pieceId));
+    }
+
+    /**
+     * Deletes the seating of a piece, which then uses the project seating again.
+     */
+    public function deletePiecePlan(int $projectId, int $pieceId): void
+    {
+        $this->repository->deletePiece($projectId, $pieceId);
     }
 
     /**
@@ -190,26 +225,33 @@ final class SeatingService
     }
 
     /**
-     * The saved seating of a project, as it was arranged; null if it has never been saved.
+     * The saved seating of a project, as it was arranged; null if it has never been saved. With a
+     * piece, the seating of that piece if the project has one, otherwise its project seating.
      */
-    public function savedPlan(int $projectId): ?SeatingPlan
+    public function savedPlan(int $projectId, ?int $pieceId = null): ?SeatingPlan
     {
-        return $this->repository->find($projectId);
+        return ($pieceId === null ? null : $this->repository->find($projectId, $pieceId))
+            ?? $this->repository->find($projectId);
     }
 
     /**
      * The voices taken over from another project: in every piece of both programs, the people get
      * the part they had there. People without a part there keep theirs; parts they already have are
-     * left out.
+     * left out. With a piece, only in that piece (the seating of a piece was taken over).
      *
      * @param list<int> $userIds
      * @return list<array{pieceId: int, userId: int, partId: ?int}>
      */
-    public function copiedVoices(int $sourceProjectId, int $targetProjectId, array $userIds): array
-    {
+    public function copiedVoices(
+        int $sourceProjectId,
+        int $targetProjectId,
+        array $userIds,
+        ?int $pieceId = null,
+    ): array {
         $pieceIds = \array_intersect(
             $this->projects->programPieceIds($targetProjectId),
-            $this->projects->programPieceIds($sourceProjectId)
+            $this->projects->programPieceIds($sourceProjectId),
+            $pieceId === null ? $this->projects->programPieceIds($targetProjectId) : [$pieceId]
         );
         $current = self::partsByPiece($this->projects->assignments($targetProjectId));
         $changes = [];

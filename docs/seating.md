@@ -17,11 +17,22 @@ projects, participation, program and assignments through `ProjectsService`, memb
   organizers out; it was removed in 0.20, because whether someone plays belongs to the
   participation, not to the seating. With an older orchestra-projects conductors never accept, so
   they are not seated.
-- **Voices:** the seating does not depend on a piece. Every seat shows the person's part in one
-  piece of the program; the arrows above the grid step through the pieces (in program order,
-  starting with the first), and only the voices change. People without a part in that piece show
+- **Voices:** every seat shows the person's part in one piece of the program; the arrows above the
+  grid step through the pieces (in program order, starting with the first), and only the voices
+  change, unless a piece has its own seating (below). People without a part in that piece show
   "—". Members and editors can both step through the pieces. The title has a fixed width,
   so the arrows stay in place while stepping through the pieces.
+- **Piece-specific seating** (since 0.22): every piece uses the project seating, until a conductor
+  or organizer decides otherwise for a single piece. "Make a piece-specific seating", flush left of
+  the arrows, gives the shown piece a seating of its own, which starts as a copy of the project
+  seating; from then on the two are arranged separately (moves, rows and columns, "Not seated",
+  "Clear seating"). On such a piece the button is "Switch back to project seating": it asks first
+  and deletes the seating of the piece, which then uses the project seating again. The seating of a
+  piece is shown in a frame in the accent color with "Piece-specific seating" on its top edge, for
+  members too, so that it is not mistaken for the project seating. Where the card is narrow, the
+  button stands above the arrows. Eligibility is the same for every seating: people who accept
+  later wait in "Not seated" of each. A piece removed from the program keeps its seating, unused,
+  until it is added again or the project is deleted. Until 0.21 a project had only one seating.
 - **Changing voices:** in the editor, the voice of every person is a select of the parts of the
   shown piece, with "—" for none. Changing it shows the color and lines of the new voice right
   away; "Save seating" saves it with the seats and changes the assignment in
@@ -88,9 +99,12 @@ projects, participation, program and assignments through `ProjectsService`, memb
   rows. If the row is full, a column is added at the right and the people right of the spot move
   one seat to the right.
 - **Taking over another seating** (since 0.17): new projects start empty. "Take over the seating
-  of another project" in the editor lists every other project with a saved seating, newest first,
-  except completed projects whose last day (`Project::lastDay()`) is more than a year ago. Taking
-  one over asks first and replaces the seating: the people who are seated there and take part
+  of another project" in the editor lists every other project with a saved project seating, newest
+  first, except completed projects whose last day (`Project::lastDay()`) is more than a year ago.
+  Taking one over asks first and replaces the shown seating (since 0.22): the project seating, or
+  on a piece with its own the seating of that piece, which takes over the other project's seating
+  of the same piece if it has one, its project seating otherwise, and only the voices of that piece.
+  In both cases: the people who are seated there and take part
   here keep their places, rows and columns in which none of them sits are removed, and everyone
   else waits in "Not seated". In every piece of both programs they also get the part they had
   there, with the rules of the voices above (`ProjectsService::setPart()`); people without a part
@@ -122,7 +136,11 @@ The seating of completed projects cannot be changed.
 ## Editing
 
 The editor of a project posts to `admin-post.php?action=orchestra_seating_save` with a nonce per
-project. Every button submits all seats, so changes are never lost; `op` says which one: `save`,
+project. The form edits one seating: `piece` is 0 for the project seating, or the piece whose own
+seating is shown; if that piece no longer has one (switched back elsewhere), nothing is saved and
+an error says so. Every button submits all seats, so changes are never lost; `op` says which one:
+`save`, `piece_own-ID` (saves the project seating, then gives piece ID a copy of it),
+`piece_project` (deletes the seating of the shown piece without saving its seats),
 `clear`, `insert_row-N` / `insert_column-N` (in front of row N, left of column N; N = size + 1 adds one at
 the back or right), `delete_row-N` / `delete_column-N`, `insert_between` with `insert_person`
 (user ID) and `insert_at` (`row-column`: in front of that seat), and `copy` with `copy_project`
@@ -157,8 +175,10 @@ that `seating.js` redraws the colors and lines and switches the names in place. 
 accepts `op=voices`. Pressing a select never starts dragging its person, and the keys of the editor do not act
 on it. The server renders
 the colors and lines (`is-line-back`, `is-line-front`, `is-line-left`, `is-line-right`) of the first piece; `seating.js` redraws
-them when the piece changes or someone is moved. With JavaScript the arrows switch the voices in place; without it they
-are links to the tab with `seating_piece=ID`. The shown piece is kept in the URL and in the form's
+them when the piece changes or someone is moved. With JavaScript the arrows switch the voices in place, as long as
+both pieces use the project seating (`own` of every piece in `data-seating-voices`); stepping to or from a piece with
+its own seating loads its page, scrolled to the arrows (`#orchestra-seating-pieces`), and orchestra-core asks first if
+there are unsaved changes. Without JavaScript the arrows are links to the tab with `seating_piece=ID`. The shown piece is kept in the URL and in the form's
 `redirect_to`, so saving returns to the same piece. Moving people between two others is only
 possible by dragging; the keyboard and the selects place and swap.
 
@@ -166,7 +186,10 @@ possible by dragging; the keyboard and the selects place and swap.
 
 "Download PDF" on the right above the seating, like on the assignments tab (`admin-post.php?action=orchestra_seating_pdf&project=ID`) creates a
 landscape A4 page of the saved seating, for conductors and organizers
-(`orchestra_seating_plan_manage`). It shows names only, because the voices depend on the piece.
+(`orchestra_seating_plan_manage`). With piece-specific seatings (0.22) the project seating comes
+first, with a line naming the pieces that use it ("Used for: …"; the page is left out when every
+piece has its own), then a page per piece with its own seating, headed with its title; the heading
+or line leaves the grid 10 mm less height. It shows names only, because the voices depend on the piece.
 Members see the seating but cannot download it. The seats shrink with the grid (at most 28 mm, at least 10 mm), so that up to 30 × 30 seats fit on one page. It is created by
 orchestra-core 0.8 (`Orchestra\Core\Pdf\Pdf`); with an older core the button is hidden. Changes in
 the editor must be saved before they appear in the PDF.
@@ -175,17 +198,23 @@ the editor must be saved before they appear in the PDF.
 
 | Table | Content |
 |---|---|
-| `{prefix}orchestra_seating_plans` | per project: `grid_rows`, `grid_columns`, `updated_at` |
-| `{prefix}orchestra_seating_seats` | `project_id`, `user_id`, `seat_row`, `seat_column`; one seat per person and cell |
+| `{prefix}orchestra_seating_plans` | per project and `piece_id` (0: the project seating): `grid_rows`, `grid_columns`, `updated_at` |
+| `{prefix}orchestra_seating_seats` | `project_id`, `piece_id`, `user_id`, `seat_row`, `seat_column`; one seat per person and cell of each seating |
 
 The schema version is stored in the option `orchestra_seating_schema_version`. Version 2 dropped
 the column `piece_id` of version 1, when the seating stopped storing a piece. Version 3 deletes the
 master seating (`project_id` 0), which was removed in 0.16. Version 4 (0.20) drops the column
 `seat_organizers` of the removed switch "Seat organizers"; projects where it was off then show their
-accepted organizers in "Not seated".
+accepted organizers in "Not seated". Version 5 (0.22) adds `piece_id` to both tables for the
+piece-specific seatings; existing seatings become project seatings (0). `dbDelta()` can change
+neither a primary key nor an existing index, so the update changes the keys by hand
+(`PRIMARY KEY (project_id, piece_id)`; `plan_user` and `plan_cell` replace `project_user` and
+`project_cell`), and the step of version 2, which dropped the old `piece_id`, only runs on
+installations older than version 2.
 
 - Deleting a project or a user deletes their seating or seats.
-- **Tools → Export / Erase Personal Data** export and delete a user's seats, in every project.
+- **Tools → Export / Erase Personal Data** export and delete a user's seats, in every project and
+  every piece-specific seating (the export names the piece).
 - **Settings → Privacy** suggests a text for the privacy policy (since 0.14): the seating is
   visible to all members once the parts are assigned. See also the
   [GDPR documentation of orchestra-core](https://github.com/TheRacoonOfDeath/orchestra-core/blob/main/docs/gdpr.md).

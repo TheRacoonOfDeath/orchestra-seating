@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Orchestra\Seating\Seating;
 
 /**
- * The seating of a project: the grid and the seats. It does not
- * depend on a piece: the voices of every piece of the program can be shown on it.
+ * The seating of a project: the grid and the seats. The project seating is used for every piece
+ * of the program, which shows its voices on it; a piece can get a seating of its own instead.
  */
 final class SeatingPlan
 {
@@ -19,6 +19,8 @@ final class SeatingPlan
         public readonly array $seats,
         /** Whether the plan has been saved; a new plan is only a suggestion */
         public readonly bool $saved = false,
+        /** The piece this seating belongs to; null for the project seating */
+        public readonly ?int $pieceId = null,
     ) {
     }
 
@@ -38,8 +40,17 @@ final class SeatingPlan
             $this->projectId,
             $grid ?? $this->grid,
             $seats ?? $this->seats,
-            $this->saved
+            $this->saved,
+            $this->pieceId
         );
+    }
+
+    /**
+     * A copy of this seating as the seating of a piece, which starts like the project seating.
+     */
+    public function forPiece(int $pieceId): self
+    {
+        return new self($this->projectId, $this->grid, $this->seats, false, $pieceId);
     }
 
     public function seatOf(int $userId): ?Seat

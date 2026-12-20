@@ -25,6 +25,8 @@ final class SeatingInput
     public const FIELD_VOICES_WAS = 'voice_was';
     /** The project whose seating is taken over, with `copy` */
     public const FIELD_COPY_PROJECT = 'copy_project';
+    /** The piece whose own seating is edited; 0 for the project seating */
+    public const FIELD_PIECE = 'piece';
 
     public const SAVE = 'save';
     public const CLEAR = 'clear';
@@ -38,6 +40,10 @@ final class SeatingInput
     public const INSERT_COLUMN = 'insert_column';
     public const DELETE_ROW = 'delete_row';
     public const DELETE_COLUMN = 'delete_column';
+    /** Followed by "-" and the piece: gives the piece a seating of its own, e.g. "piece_own-12" */
+    public const PIECE_OWN = 'piece_own';
+    /** Deletes the seating of the edited piece, which then uses the project seating again */
+    public const PIECE_PROJECT = 'piece_project';
 
     /**
      * The operation of a grid button, e.g. "delete_column-4".
@@ -45,6 +51,29 @@ final class SeatingInput
     public static function gridOperation(string $operation, int $index): string
     {
         return $operation . '-' . $index;
+    }
+
+    /**
+     * The piece that gets a seating of its own with the operation, e.g. 12 for "piece_own-12"; null
+     * for every other operation.
+     */
+    public static function ownPiece(mixed $operation): ?int
+    {
+        return \is_string($operation) && \preg_match('/^' . self::PIECE_OWN . '-(\d{1,19})$/', $operation, $match) === 1
+            ? (int) $match[1]
+            : null;
+    }
+
+    /**
+     * The piece whose own seating the form edits; null for the project seating.
+     *
+     * @param array<mixed> $input Unslashed form data
+     */
+    public static function piece(array $input): ?int
+    {
+        $piece = $input[self::FIELD_PIECE] ?? '';
+
+        return \is_string($piece) && \ctype_digit($piece) && (int) $piece > 0 ? (int) $piece : null;
     }
 
     /**

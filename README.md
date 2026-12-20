@@ -12,6 +12,9 @@ Part of the Orchestra plugin suite. Requires
 - A **Seating** tab on every project, on the projects page and in wp-admin
 - A grid of seats of equal size; each person shows their name and their part in a piece of the
   program, and arrows step through the pieces of the program
+- Every piece uses the project seating, but a piece can get a seating of its own ("Make a
+  piece-specific seating", a copy of the project seating to start with), shown in a colored frame
+  labelled "Piece-specific seating"; "Switch back to project seating" deletes it again
 - Each voice has its own light color, and a thick line outlines every section of people with the same voice
 - Conductors and organizers arrange the seating by drag and drop (mouse, touch or keyboard), or
   with a select per person without JavaScript; members see it once it is arranged and the parts are
@@ -35,8 +38,8 @@ Part of the Orchestra plugin suite. Requires
   and get their voices in the pieces both programs share; completed projects older than a year are
   not offered
 - Rows are labelled A, B, … from the front, columns 1, 2, … from the left
-- Conductors and organizers download the seating as a PDF with names (with orchestra-core 0.8 or
-  later)
+- Conductors and organizers download the seating as a PDF with names, a page per seating (with
+  orchestra-core 0.8 or later)
 - Everyone who takes part in the project (accepted in orchestra-projects) is seated, also
   conductors and organizers who play; who plays is decided in orchestra-projects, not here
 - Privacy (GDPR): seats are part of WordPress's personal data export and erasure, and

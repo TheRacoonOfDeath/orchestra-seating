@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-seating\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 00:30+0100\n"
+"POT-Creation-Date: 2026-12-20 19:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,8 +17,10 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/Export/SeatingPdf.php:65 src/Ui/SeatingEditor.php:270
-msgid "Conductor"
+#. translators: %s: comma-separated piece titles
+#: src/Export/SeatingPdf.php:57
+#, php-format
+msgid "Used for: %s"
 msgstr ""
 
 #. translators: %s: project name
@@ -27,19 +29,23 @@ msgstr ""
 msgid "Seating: %s"
 msgstr ""
 
-#: src/Export/SeatingPdfController.php:65 src/Ui/SeatingController.php:54
+#: src/Export/SeatingPdf.php:128 src/Ui/SeatingEditor.php:287
+msgid "Conductor"
+msgstr ""
+
+#: src/Export/SeatingPdfController.php:65 src/Ui/SeatingController.php:55
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: src/Export/SeatingPdfController.php:70 src/Ui/SeatingTab.php:70
+#: src/Export/SeatingPdfController.php:70 src/Ui/SeatingTab.php:73
 msgid "Seating"
 msgstr ""
 
-#: src/Plugin.php:129
+#: src/Plugin.php:130
 msgid "Orchestra Seating requires Orchestra Core 0.24 or later to be active."
 msgstr ""
 
-#: src/Privacy/PersonalData.php:44
+#: src/Privacy/PersonalData.php:46
 msgid ""
 "Conductors and organizers arrange where the participants of a project sit. "
 "Once the parts are assigned, all members can see the seating with names and "
@@ -47,88 +53,109 @@ msgid ""
 "deleted when their account is deleted or erased."
 msgstr ""
 
-#: src/Privacy/PersonalData.php:51
+#: src/Privacy/PersonalData.php:53
 msgid "Orchestra Seating"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:64 src/Privacy/PersonalData.php:79
-#: src/Privacy/PersonalData.php:100
+#: src/Privacy/PersonalData.php:66 src/Privacy/PersonalData.php:81
+#: src/Privacy/PersonalData.php:115
 msgid "Orchestra seating"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:104
+#: src/Privacy/PersonalData.php:101
 msgid "Project"
 msgstr ""
 
 #: src/Privacy/PersonalData.php:107
+msgid "Piece"
+msgstr ""
+
+#: src/Privacy/PersonalData.php:111
 msgid "Row"
 msgstr ""
 
-#: src/Privacy/PersonalData.php:108 src/Ui/SeatingEditor.php:116
+#: src/Privacy/PersonalData.php:112 src/Ui/SeatingEditor.php:117
 msgid "Seat"
 msgstr ""
 
-#: src/Seating/SeatingInput.php:66
+#: src/Seating/SeatingInput.php:95
 msgid "Choose a project whose seating can be taken over."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:70
+#: src/Seating/SeatingInput.php:99
 msgid "Nobody who is seated there takes part in this project."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:88
+#: src/Seating/SeatingInput.php:117
 msgid "A seat is outside the grid."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:92
+#: src/Seating/SeatingInput.php:121
 msgid "Two people cannot sit on the same seat."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:163 src/Seating/SeatingInput.php:173
+#: src/Seating/SeatingInput.php:192 src/Seating/SeatingInput.php:202
 msgid "This row or column does not exist."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:166 src/Seating/SeatingInput.php:205
+#: src/Seating/SeatingInput.php:195 src/Seating/SeatingInput.php:234
 msgid "The grid cannot get any larger."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:176
+#: src/Seating/SeatingInput.php:205
 msgid "The last row or column cannot be deleted."
 msgstr ""
 
-#: src/Seating/SeatingInput.php:200
+#: src/Seating/SeatingInput.php:229
 msgid "The person cannot be seated there."
 msgstr ""
 
-#: src/Ui/SeatingController.php:57
+#: src/Ui/SeatingController.php:58
 msgid "The seating of a completed project cannot be changed."
 msgstr ""
 
+#: src/Ui/SeatingController.php:69
+msgid ""
+"This piece no longer has its own seating, so the changes were not saved."
+msgstr ""
+
+#: src/Ui/SeatingController.php:79
+msgid "This piece cannot get a seating of its own."
+msgstr ""
+
+#: src/Ui/SeatingController.php:118
+msgid "This piece uses the project seating again."
+msgstr ""
+
+#: src/Ui/SeatingController.php:121
+msgid "This piece now has its own seating."
+msgstr ""
+
 #. translators: %s: project title
-#: src/Ui/SeatingController.php:94
+#: src/Ui/SeatingController.php:127
 #, php-format
 msgid "The seating of %s has been taken over."
 msgstr ""
 
-#: src/Ui/SeatingController.php:105
+#: src/Ui/SeatingController.php:138
 msgid "The voices were not changed."
 msgstr ""
 
-#: src/Ui/SeatingController.php:110
+#: src/Ui/SeatingController.php:143
 msgid "The voice has been changed."
 msgstr ""
 
-#: src/Ui/SeatingController.php:113
+#: src/Ui/SeatingController.php:146
 msgid "The seating has been saved."
 msgstr ""
 
 #. translators: 1: number of seated people, 2: number of people to seat
 #: src/Ui/SeatingEditor.php:85
 #, php-format
-msgid "%1$s of %2$d people seated. Conductors are not seated."
+msgid "%1$s of %2$d people seated."
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:91 src/Ui/SeatingEditor.php:464
+#: src/Ui/SeatingEditor.php:91 src/Ui/SeatingEditor.php:481
 msgid "Not seated"
 msgstr ""
 
@@ -145,154 +172,179 @@ msgstr ""
 msgid "How to place people"
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:116
+#: src/Ui/SeatingEditor.php:117
 msgid "Person"
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:128
+#: src/Ui/SeatingEditor.php:129
 msgid "Save seating"
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:136
+#: src/Ui/SeatingEditor.php:137
 msgid "Remove everyone from their seats?"
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:137
+#: src/Ui/SeatingEditor.php:138
 msgid "Clear seating"
 msgstr ""
 
+#: src/Ui/SeatingEditor.php:154
+msgid "Piece-specific seating"
+msgstr ""
+
 #. translators: %d: seat number
-#: src/Ui/SeatingEditor.php:181
+#: src/Ui/SeatingEditor.php:198
 #, php-format
 msgid "Add a column left of seat %d"
 msgstr ""
 
 #. translators: %d: seat number
-#: src/Ui/SeatingEditor.php:186
+#: src/Ui/SeatingEditor.php:203
 #, php-format
 msgid "Delete column %d"
 msgstr ""
 
 #. translators: %d: seat number
-#: src/Ui/SeatingEditor.php:196
+#: src/Ui/SeatingEditor.php:213
 #, php-format
 msgid "Add a column right of seat %d"
 msgstr ""
 
 #. translators: %s: row letter
-#: src/Ui/SeatingEditor.php:216
+#: src/Ui/SeatingEditor.php:233
 #, php-format
 msgid "Add a row behind row %s"
 msgstr ""
 
 #. translators: %s: row letter
-#: src/Ui/SeatingEditor.php:223
+#: src/Ui/SeatingEditor.php:240
 #, php-format
 msgid "Delete row %s"
 msgstr ""
 
 #. translators: %s: row letter
-#: src/Ui/SeatingEditor.php:228
+#: src/Ui/SeatingEditor.php:245
 #, php-format
 msgid "Add a row in front of row %s"
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:272
+#: src/Ui/SeatingEditor.php:289
 msgid "Swipe or scroll sideways to see all seats."
 msgstr ""
 
 #. translators: %s: e.g. "Delete row C"
-#: src/Ui/SeatingEditor.php:310
+#: src/Ui/SeatingEditor.php:327
 #, php-format
 msgid "%s? The people on it will not be seated."
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:367
+#: src/Ui/SeatingEditor.php:384
 msgid "new member"
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:368
+#: src/Ui/SeatingEditor.php:385
 msgctxt "short for new member"
 msgid "new"
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:428
+#: src/Ui/SeatingEditor.php:445
 msgid "Played last time"
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:429
+#: src/Ui/SeatingEditor.php:446
 msgid "Played before"
 msgstr ""
 
-#: src/Ui/SeatingEditor.php:430
+#: src/Ui/SeatingEditor.php:447
 msgid "Never played"
 msgstr ""
 
 #. translators: 1: name, 2: piece title
-#: src/Ui/SeatingEditor.php:445
+#: src/Ui/SeatingEditor.php:462
 #, php-format
 msgid "Voice of %1$s in %2$s"
 msgstr ""
 
 #. translators: %s: name
-#: src/Ui/SeatingEditor.php:477
+#: src/Ui/SeatingEditor.php:494
 #, php-format
 msgid "Seat of %s"
 msgstr ""
 
 #. translators: 1: row letter, A at the front, 2: seat number, counted from the left
-#: src/Ui/SeatingEditor.php:485
+#: src/Ui/SeatingEditor.php:502
 #, php-format
 msgid "Row %1$s, seat %2$d"
 msgstr ""
 
-#: src/Ui/SeatingTab.php:112
+#: src/Ui/SeatingTab.php:115
 msgid "The seating has not been finished yet."
 msgstr ""
 
-#: src/Ui/SeatingTab.php:152
+#: src/Ui/SeatingTab.php:171
 msgid "Add pieces to the program to show the voices."
 msgstr ""
 
 #. translators: 1: piece title, 2: its position in the program, 3: number of pieces
-#: src/Ui/SeatingTab.php:161
+#: src/Ui/SeatingTab.php:180
 #, php-format
 msgid "Voices in %1$s (%2$d of %3$d)"
 msgstr ""
 
-#: src/Ui/SeatingTab.php:177
+#: src/Ui/SeatingTab.php:198
+msgid ""
+"Delete the seating of this piece? The piece then uses the project seating "
+"again."
+msgstr ""
+
+#: src/Ui/SeatingTab.php:200
+msgid "Switch back to project seating"
+msgstr ""
+
+#: src/Ui/SeatingTab.php:204
+msgid "Make a piece-specific seating"
+msgstr ""
+
+#: src/Ui/SeatingTab.php:212
 msgid "Previous piece"
 msgstr ""
 
-#: src/Ui/SeatingTab.php:180
+#: src/Ui/SeatingTab.php:215
 msgid "Next piece"
 msgstr ""
 
-#: src/Ui/SeatingTab.php:193
+#: src/Ui/SeatingTab.php:229
 msgid "Download PDF"
 msgstr ""
 
-#: src/Ui/SeatingTab.php:223
+#: src/Ui/SeatingTab.php:265
 msgid "Nobody has accepted yet. Everyone who registers can be seated here."
 msgstr ""
 
 #. translators: 1: project title, 2: its status
-#: src/Ui/SeatingTab.php:244
+#: src/Ui/SeatingTab.php:286
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: src/Ui/SeatingTab.php:253
+#: src/Ui/SeatingTab.php:295
 msgid "Take over the seating of another project"
 msgstr ""
 
-#: src/Ui/SeatingTab.php:258
+#: src/Ui/SeatingTab.php:301
 msgid ""
 "Replace the current seating with the seating of the chosen project? Only "
 "people who take part in both projects are seated, and they get their voices "
 "from it in the pieces both programs share. Everyone else is not seated."
 msgstr ""
 
-#: src/Ui/SeatingTab.php:262
+#: src/Ui/SeatingTab.php:307
+msgid ""
+"Replace the seating of this piece with the seating of the chosen project for "
+"this piece? Only people who take part in both projects are seated, and they "
+"get their voices in this piece from it. Everyone else is not seated."
+msgstr ""
+
+#: src/Ui/SeatingTab.php:311
 msgid "Take over seating"
 msgstr ""

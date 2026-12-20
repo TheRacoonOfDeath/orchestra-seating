@@ -15,6 +15,33 @@
     --orchestra-seating-line: color-mix(in srgb, currentColor 22%, transparent);
 }
 
+/*
+ * The seating of a piece with its own: a frame in the accent color with its label on the top edge,
+ * so that it is not mistaken for the project seating.
+ */
+.orchestra-seating__frame {
+    border: 2px solid var(--orchestra-accent);
+    border-radius: var(--orchestra-radius, 10px);
+    margin-top: 0.75rem;
+    padding: 1.1rem 0.5rem 0.5rem;
+    position: relative;
+}
+
+.orchestra-seating__frame-label {
+    background: var(--orchestra-accent);
+    border-radius: 999px;
+    color: var(--orchestra-accent-contrast, #fff);
+    font-size: 0.8rem;
+    font-weight: 700;
+    left: 1rem;
+    line-height: 1;
+    margin: 0;
+    padding: 0.3rem 0.7rem;
+    position: absolute;
+    top: 0;
+    transform: translateY(-50%);
+}
+
 /* On the right, like the PDF download of the assignments. */
 .orchestra-seating__pdf {
     justify-content: flex-end;
@@ -183,14 +210,48 @@
 }
 
 /* The arrows that step through the pieces; only the voices on the seats change. */
+/*
+ * The pieces above the grid: the button for a seating of the piece's own flush left, the arrows and
+ * the title next to it. The button has a fixed width (its label may wrap), so the arrows stay in
+ * place whichever label it shows. On phones the button stands above the arrows.
+ */
 .orchestra-seating__voices {
+    container-type: inline-size;
+}
+
+.orchestra-seating__voices-bar {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.orchestra-seating__piece-plan {
+    align-self: flex-start;
+}
+
+@container (min-width: 32rem) {
+    .orchestra-seating__voices-bar {
+        display: grid;
+        grid-template-columns: 11rem minmax(0, 1fr);
+    }
+
+    .orchestra-seating__piece-plan .orchestra-button {
+        line-height: 1.25;
+        white-space: normal;
+        width: 100%;
+    }
+}
+
+.orchestra-seating__stepper {
     align-items: center;
     display: flex;
     gap: 0.6rem;
     justify-content: center;
+    width: 100%;
 }
 
-.orchestra-seating__voices > a {
+.orchestra-seating__stepper > a {
     flex: none;
 }
 

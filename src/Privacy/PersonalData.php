@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Orchestra\Seating\Privacy;
 
+use Orchestra\Library\LibraryService;
 use Orchestra\Projects\ProjectsService;
 use Orchestra\Seating\Seating\Seat;
 use Orchestra\Seating\Seating\SeatingPlan;
@@ -21,6 +22,7 @@ final class PersonalData
     public function __construct(
         private readonly SeatingRepository $seatings,
         private readonly ProjectsService $projects,
+        private readonly LibraryService $library,
     ) {
     }
 
@@ -95,18 +97,25 @@ final class PersonalData
 
         $items = [];
         foreach ($this->seatings->seatsOfUser($user->ID) as $seat) {
+            $data = [[
+                'name' => \__('Project', 'orchestra-seating'),
+                'value' => $this->projects->project($seat['project_id'])->title ?? '#' . $seat['project_id'],
+            ]];
+            // A seat in the seating of a single piece, not in the project seating.
+            if ($seat['piece_id'] !== 0) {
+                $data[] = [
+                    'name' => \__('Piece', 'orchestra-seating'),
+                    'value' => $this->library->piece($seat['piece_id'])->title ?? '#' . $seat['piece_id'],
+                ];
+            }
+            $data[] = ['name' => \__('Row', 'orchestra-seating'), 'value' => Seat::rowName($seat['row'])];
+            $data[] = ['name' => \__('Seat', 'orchestra-seating'), 'value' => (string) $seat['column']];
             $items[] = [
                 'group_id' => self::ID,
                 'group_label' => \__('Orchestra seating', 'orchestra-seating'),
-                'item_id' => 'orchestra-seat-' . $seat['project_id'],
-                'data' => [
-                    [
-                        'name' => \__('Project', 'orchestra-seating'),
-                        'value' => $this->projects->project($seat['project_id'])->title ?? '#' . $seat['project_id'],
-                    ],
-                    ['name' => \__('Row', 'orchestra-seating'), 'value' => Seat::rowName($seat['row'])],
-                    ['name' => \__('Seat', 'orchestra-seating'), 'value' => (string) $seat['column']],
-                ],
+                'item_id' => 'orchestra-seat-' . $seat['project_id']
+                    . ($seat['piece_id'] === 0 ? '' : '-' . $seat['piece_id']),
+                'data' => $data,
             ];
         }
 

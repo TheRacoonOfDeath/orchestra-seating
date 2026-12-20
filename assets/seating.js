@@ -3,7 +3,10 @@
  * touch and pen) or with the keyboard.
  *
  * Every person carries one voice per piece of the program; the arrows show the voices of the
- * previous or next piece without reloading. Without JavaScript the arrows are links. Each voice has
+ * previous or next piece without reloading, as long as both pieces use the project seating. A piece
+ * with a seating of its own has other seats, so stepping to or from it loads the page of that piece
+ * (orchestra-core asks first if there are unsaved changes). Without JavaScript the arrows are links.
+ * Each voice has
  * a color, and every person has a thick line on each side except towards neighbours with the same
  * voice, so that the sections are outlined.
  *
@@ -21,9 +24,8 @@
  * - Keyboard: Enter or Space on a person picks them up, the arrow keys move between the seats
  *   (up is further back), Enter or Space places them, Delete or Backspace unseats them, Escape
  *   cancels.
- * - Changing "Seat organizers" saves right away, because it changes the people shown. Everything
- *   else is only saved with "Save seating" (or another button of the form); orchestra-core 0.19
- *   asks before leaving the page with unsaved changes ("orchestra:change" events).
+ * - Everything is only saved with "Save seating" (or another button of the form); orchestra-core
+ *   0.19 asks before leaving the page with unsaved changes ("orchestra:change" events).
  * - A grid wider than the page scrolls; its cut edges fade out and a hint below it says so.
  * - In projects whose assignments can be changed, the voice of every person is a select of the
  *   parts of the piece (`voice[pieceId][userId]`). Changing it shows the color and lines of the
@@ -100,11 +102,25 @@
             }
         });
 
+        // The button that gives the shown piece a seating of its own carries the piece in its value.
+        var ownPiece = cycler.querySelector('[data-seating-own-piece]');
+
         function show(position) {
-            index = (position + pieces.length) % pieces.length;
-            var id = String(pieces[index].id);
+            var next = (position + pieces.length) % pieces.length;
+            var id = String(pieces[next].id);
+            if (pieces[index].own || pieces[next].own) {
+                var page = new URL(window.location.href);
+                page.searchParams.set('seating_piece', id);
+                page.hash = cycler.id;
+                window.location.assign(page.toString());
+                return;
+            }
+            index = next;
             title.textContent = pieces[index].label;
             showVoice(container, id);
+            if (ownPiece) {
+                ownPiece.value = ownPiece.value.replace(/-\d+$/, '-' + id);
+            }
             // Keeps the piece when the page is reloaded, e.g. after saving.
             if (window.history.replaceState) {
                 var url = new URL(window.location.href);

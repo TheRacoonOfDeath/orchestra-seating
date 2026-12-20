@@ -101,18 +101,19 @@ final class Plugin
         }
 
         $projects = ProjectsPlugin::instance()->projects();
+        $library = LibraryPlugin::instance()->library();
         $seating = new SeatingService(
             $this->repository,
             $projects,
             MembersPlugin::instance()->members(),
-            LibraryPlugin::instance()->library()
+            $library
         );
 
         \add_action('init', [$this->schema, 'migrateIfOutdated'], 1);
         \add_action('orchestra_core_register_capabilities', [Capabilities::class, 'register']);
         \add_action('before_delete_post', [$seating, 'deleteProject']);
         \add_action('deleted_user', [$seating, 'deleteUser']);
-        (new PersonalData($this->repository, $projects))->register();
+        (new PersonalData($this->repository, $projects, $library))->register();
         $tab = new SeatingTab($seating, $this->pluginFile);
         $tab->register();
         (new SeatingPdfController($projects, $tab, new SeatingPdf($seating)))->register();

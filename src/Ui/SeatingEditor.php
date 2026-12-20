@@ -82,17 +82,17 @@ final class SeatingEditor
             // seating.js updates the number of seated people while people are moved.
             . '<p class="orchestra-muted">' . \sprintf(
                 /* translators: 1: number of seated people, 2: number of people to seat */
-                \esc_html__('%1$s of %2$d people seated. Conductors are not seated.', 'orchestra-seating'),
+                \esc_html__('%1$s of %2$d people seated.', 'orchestra-seating'),
                 '<span data-seating-seated>' . $seated . '</span>',
                 \count($people)
             ) . '</p></div>';
 
-        $html .= '<section class="orchestra-seating__tray orchestra-stack" data-seating-tray><h3>'
+        $seating = '<section class="orchestra-seating__tray orchestra-stack" data-seating-tray><h3>'
             . \esc_html__('Not seated', 'orchestra-seating') . '</h3><div class="orchestra-seating__tray-list">';
         foreach ($unseated as $person) {
-            $html .= self::person($person, true, $pieces, $pieceId, $voiceChoices, $played);
+            $seating .= self::person($person, true, $pieces, $pieceId, $voiceChoices, $played);
         }
-        $html .= '</div></section>';
+        $seating .= '</div></section>';
 
         $hint = \esc_html__(
             'Drag people onto the seats, or off the seats to unseat them. Dropping on a taken seat swaps the'
@@ -102,11 +102,12 @@ final class SeatingEditor
             'orchestra-seating'
         );
 
-        $html .= '<div class="orchestra-card orchestra-stack">' . $voices
+        $seating .= '<div class="orchestra-card orchestra-stack">' . $voices
             . self::grid($plan, $people, true, $pieces, $pieceId, $voiceChoices, $played)
             . '<details class="orchestra-disclosure orchestra-seating__hint"><summary>'
             . \esc_html__('How to place people', 'orchestra-seating') . '</summary><p class="orchestra-muted">'
-            . $hint . '</p></details></div>'
+            . $hint . '</p></details></div>';
+        $html .= self::framed($plan, $seating)
             . '<input type="hidden" name="' . SeatingInput::FIELD_INSERT_PERSON . '" value=""'
             . ' data-seating-insert-person><input type="hidden" name="' . SeatingInput::FIELD_INSERT_AT . '"'
             . ' value="" data-seating-insert-at data-seating-insert="' . SeatingInput::INSERT_BETWEEN . '">';
@@ -135,6 +136,22 @@ final class SeatingEditor
             . SeatingInput::CLEAR . '" data-orchestra-confirm="'
             . \esc_attr__('Remove everyone from their seats?', 'orchestra-seating') . '">'
             . \esc_html__('Clear seating', 'orchestra-seating') . '</button></div></form>';
+    }
+
+    /**
+     * The seating of a piece with its own (not the project seating) in a frame in the accent color,
+     * labelled "Piece-specific seating" on its top edge, so that it is not mistaken for the project
+     * seating. The project seating is returned as it is.
+     */
+    public static function framed(SeatingPlan $plan, string $html): string
+    {
+        if ($plan->pieceId === null) {
+            return $html;
+        }
+
+        return '<div class="orchestra-seating__frame orchestra-stack" data-seating-frame>'
+            . '<span class="orchestra-seating__frame-label">'
+            . \esc_html__('Piece-specific seating', 'orchestra-seating') . '</span>' . $html . '</div>';
     }
 
     /**

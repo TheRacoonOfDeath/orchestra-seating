@@ -122,9 +122,11 @@ admin, organizer, conductor = Session("admin", "admin"), Session("organizer"), S
 mia, sam = Session("mia"), Session("sam")
 
 
-def seats(project=PROJECT):
+def seats(project=PROJECT, piece=0):
+    """{login: "row-column"} of the project seating, or of the seating of a piece"""
     rows = wp_json('global $wpdb; echo json_encode($wpdb->get_results("SELECT user_id, seat_row, seat_column FROM'
-                   ' {$wpdb->prefix}orchestra_seating_seats WHERE project_id = ' + str(project) + ' ORDER BY seat_row, seat_column", ARRAY_A));') or []
+                   ' {$wpdb->prefix}orchestra_seating_seats WHERE project_id = ' + str(project) + ' AND piece_id = '
+                   + str(piece) + ' ORDER BY seat_row, seat_column", ARRAY_A));') or []
     names = {v: k for k, v in ids.items()}
     return {names.get(int(r["user_id"]), r["user_id"]): f'{r["seat_row"]}-{r["seat_column"]}' for r in rows}
 
@@ -141,6 +143,7 @@ def save(session, placement, op="save", page=None, extra=None):
     data = {
         "action": "orchestra_seating_save", "project": str(PROJECT), "op": op,
         "_wpnonce": field(form, "_wpnonce") or "missing", "redirect_to": field(form, "redirect_to") or TAB,
+        "piece": field(form, "piece") or "0",
     }
     for user in re.findall(r'name="seat\[(\d+)\]"', form):
         login = next((k for k, v in ids.items() if v == int(user)), "")
@@ -177,17 +180,40 @@ circular = wp_json('WP_Plugin_Dependencies::initialize(); echo json_encode(array
 check(circular == [], "WordPress finds no circular plugin dependencies")
 
 # --- Schema -------------------------------------------------------------------------------------
-# Version 1 stored a piece per seating; the update drops the column.
-# Until version 3 it had the switch "Seat organizers"; version 4 drops it.
-old = wp_json('global $wpdb; $wpdb->query("ALTER TABLE {$wpdb->prefix}orchestra_seating_plans ADD COLUMN piece_id bigint(20) unsigned DEFAULT NULL");'
-              ' $wpdb->query("ALTER TABLE {$wpdb->prefix}orchestra_seating_plans ADD COLUMN seat_organizers tinyint(1) NOT NULL DEFAULT 1");'
-              ' update_option("orchestra_seating_schema_version", 1);'
-              ' echo json_encode($wpdb->get_col("SHOW COLUMNS FROM {$wpdb->prefix}orchestra_seating_plans"));')
-check("piece_id" in old and "seat_organizers" in old, "the seating of version 1 has a piece and the organizer switch")
-columns = wp_json('global $wpdb; echo json_encode([$wpdb->get_col("SHOW COLUMNS FROM {$wpdb->prefix}orchestra_seating_plans"),'
-                  ' (int) get_option("orchestra_seating_schema_version")]);')
-check("piece_id" not in columns[0] and "seat_organizers" not in columns[0] and columns[1] == 4,
-      "updating drops the piece and the organizer switch of the seating")
+# The tables of version 4 (one seating per project), and of version 1, which also had a piece per
+# seating (dropped in version 2) and the switch "Seat organizers" (dropped in version 4). Version 5
+# brings back a piece: the seatings of pieces with their own, 0 for the project seating.
+OLD_TABLES = (
+    'global $wpdb; $p = $wpdb->prefix; $wpdb->query("DROP TABLE {$p}orchestra_seating_plans");'
+    ' $wpdb->query("DROP TABLE {$p}orchestra_seating_seats");'
+    ' $wpdb->query("CREATE TABLE {$p}orchestra_seating_plans (project_id bigint(20) unsigned NOT NULL, %s'
+    ' grid_rows int(11) NOT NULL, grid_columns int(11) NOT NULL, updated_at datetime NOT NULL, PRIMARY KEY (project_id))");'
+    ' $wpdb->query("CREATE TABLE {$p}orchestra_seating_seats (id bigint(20) unsigned NOT NULL AUTO_INCREMENT,'
+    ' project_id bigint(20) unsigned NOT NULL, user_id bigint(20) unsigned NOT NULL, seat_row int(11) NOT NULL,'
+    ' seat_column int(11) NOT NULL, PRIMARY KEY (id), UNIQUE KEY project_user (project_id,user_id),'
+    ' UNIQUE KEY project_cell (project_id,seat_row,seat_column), KEY user_id (user_id))");'
+    ' $wpdb->insert("{$p}orchestra_seating_plans", ["project_id" => 424242, "grid_rows" => 2, "grid_columns" => 3,'
+    ' "updated_at" => "2026-01-01 00:00:00"]);'
+    ' $wpdb->insert("{$p}orchestra_seating_seats", ["project_id" => 424242, "user_id" => 7, "seat_row" => 2, "seat_column" => 3]);'
+    ' update_option("orchestra_seating_schema_version", %d); echo "ok";'
+)
+for version, extra in [(4, ""), (1, "piece_id bigint(20) unsigned DEFAULT NULL, seat_organizers tinyint(1) NOT NULL DEFAULT 1,")]:
+    wp_eval(OLD_TABLES % (extra, version))
+    migrated = wp_json(
+        'global $wpdb; $p = $wpdb->prefix; echo json_encode(['
+        ' $wpdb->get_col("SHOW COLUMNS FROM {$p}orchestra_seating_plans"),'
+        ' $wpdb->get_col("SHOW INDEX FROM {$p}orchestra_seating_plans WHERE Key_name = \'PRIMARY\'", 4),'
+        ' array_values(array_unique($wpdb->get_col("SHOW INDEX FROM {$p}orchestra_seating_seats", 2))),'
+        ' $wpdb->get_row("SELECT piece_id, grid_rows, grid_columns FROM {$p}orchestra_seating_plans WHERE project_id = 424242", ARRAY_A),'
+        ' $wpdb->get_row("SELECT piece_id, user_id, seat_row, seat_column FROM {$p}orchestra_seating_seats WHERE project_id = 424242", ARRAY_A),'
+        ' (int) get_option("orchestra_seating_schema_version")]);')
+    check(migrated is not None and "piece_id" in migrated[0] and "seat_organizers" not in migrated[0]
+          and migrated[1] == ["project_id", "piece_id"] and sorted(migrated[2]) == ["PRIMARY", "plan_cell", "plan_user", "user_id"]
+          and migrated[3] == {"piece_id": "0", "grid_rows": "2", "grid_columns": "3"}
+          and migrated[4] == {"piece_id": "0", "user_id": "7", "seat_row": "2", "seat_column": "3"} and migrated[5] == 5,
+          f"updating from version {version} keeps the seating as the project seating: {migrated}")
+wp_eval('global $wpdb; $wpdb->delete("{$wpdb->prefix}orchestra_seating_plans", ["project_id" => 424242]);'
+        ' $wpdb->delete("{$wpdb->prefix}orchestra_seating_seats", ["project_id" => 424242]);')
 
 # --- Capabilities and tab ---------------------------------------------------------------------
 caps = wp_json('echo json_encode(array_map(fn ($r) => array_keys(array_filter(get_role($r)->capabilities)),'
@@ -218,7 +244,7 @@ check(all(name in tray(page) for name in ["Mia", "Max", "Olga", "Lena-Marie"]) a
 check("Seat organizers" not in page and 'name="seat_organizers"' not in page,
       "there is no switch for organizers: orchestra-projects decides who plays")
 check(cells(page) == 4, "the grid starts with a seat for everyone")
-check("0 of 4 people seated." in text(page) and "<span data-seating-seated>0</span>" in page,
+check("0 of 4 people seated." in text(page) and "Conductors are not seated" not in text(page) and "<span data-seating-seated>0</span>" in page,
       "the editor counts the seated people, and the script keeps the number up to date")
 labels = re.findall(r'class="orchestra-seating__label"[^>]*>([^<]*)<', page)
 check(labels == ["A", "1", "2", "3", "4"] and "Row A, seat 4" in page,
@@ -496,6 +522,71 @@ save(conductor, placement, op="voices", extra={
 })
 check(seats() == placement and parts_in(PIRATES) == {"mia": HORN1, "max": HORN2}, "the seating is arranged again")
 
+# --- Seatings of single pieces -------------------------------------------------------------------
+DANCE = SEED["dance"]
+TAB_DANCE = f"{TAB}&seating_piece={DANCE}"
+FRAME = "data-seating-frame"
+
+
+def plan_rows(piece):
+    return int(wp_eval(f'global $wpdb; echo (int) $wpdb->get_var("SELECT COUNT(*) FROM {{$wpdb->prefix}}orchestra_seating_plans'
+                       f' WHERE project_id = {PROJECT} AND piece_id = {piece}");'))
+
+
+_, page = conductor.get(TAB)
+check(f'value="piece_own-{PIRATES}"' in page and "Make a piece-specific seating" in text(page) and FRAME not in page
+      and field(form_of(page), "piece") == "0", "every piece starts with the project seating, and can get its own")
+_, page = conductor.get(TAB_DANCE)
+_, page = save(conductor, placement, op=f"piece_own-{DANCE}", page=page)
+check("This piece now has its own seating." in text(page) and seats(piece=DANCE) == placement and seats() == placement,
+      "the seating of a piece starts as a copy of the project seating")
+check(FRAME in page and "Piece-specific seating" in text(page) and 'value="piece_project"' in page
+      and re.search(r'value="piece_project"[^>]*data-orchestra-confirm=', page) is not None
+      and field(form_of(page), "piece") == str(DANCE) and "&quot;own&quot;:true" in page,
+      "the piece shows its own seating in a frame, with a button back to the project seating that asks first")
+dance = {"mia": "1-4", "lena": "1-2", "max": "1-1", "organizer": "1-3"}
+_, page = save(conductor, dance, page=page)
+check(seats(piece=DANCE) == dance and seats() == placement, "moving people in the seating of a piece leaves the project seating alone")
+_, page = conductor.get(TAB)
+check(FRAME not in page and 'value="piece_project"' not in page, "the other pieces keep the project seating")
+_, page = save(conductor, placement, page=page, extra={"piece": str(PIRATES)})
+check("This piece no longer has its own seating" in text(page) and seats() == placement,
+      "a form of a seating that is gone saves nothing")
+_, page = save(conductor, placement, op=f"piece_own-{DANCE}")
+check("This piece cannot get a seating of its own." in text(page) and seats(piece=DANCE) == dance,
+      "a piece has at most one seating of its own")
+phase("parts_assigned")
+_, page = mia.get(TAB_DANCE)
+_, other = mia.get(TAB)
+check(FRAME in page and "Piece-specific seating" in text(page) and 'value="piece_' not in page and FRAME not in other,
+      "members see the frame of the seating of a piece, without the buttons")
+phase("open")
+status, _, body = conductor.request(PDF)
+pages = len(re.findall(rb"/Type\s*/Page[^s]", body))
+check(status == 200 and body.startswith(b"%PDF-") and pages == 2, f"the PDF has a page for every seating: {pages}")
+export = wp_json(f'echo json_encode(apply_filters("wp_privacy_personal_data_exporters", [])["orchestra-seating"]["callback"]("mia@example.com"));')
+check(export and len(export["data"]) == 2 and {"name": "Piece", "value": "Lord of the Dance"} in export["data"][1]["data"],
+      "the personal data export names the piece of a seat")
+# Taking over into the seating of a piece: Autumn Concert has no seating of its own for the piece,
+# so its project seating is taken over; Lord of the Dance is not on its program, so no voices change.
+wp_eval(f'global $wpdb; $wpdb->insert("{{$wpdb->prefix}}orchestra_seating_plans", ["project_id" => {AUTUMN},'
+        ' "grid_rows" => 3, "grid_columns" => 3, "updated_at" => "2026-01-01 00:00:00"]);'
+        f' foreach ([[{ids["mia"]}, 1, 1], [{ids["max"]}, 3, 3]] as [$u, $row, $column]) {{'
+        f' $wpdb->insert("{{$wpdb->prefix}}orchestra_seating_seats", ["project_id" => {AUTUMN}, "user_id" => $u,'
+        ' "seat_row" => $row, "seat_column" => $column]); }')
+_, page = conductor.get(TAB_DANCE)
+check("Replace the seating of this piece" in page, "taking over into the seating of a piece says so")
+_, page = save(conductor, dance, op="copy", page=page, extra={"copy_project": str(AUTUMN)})
+check(seats(piece=DANCE) == {"mia": "1-1", "max": "2-2"} and seats() == placement
+      and parts_in(PIRATES) == {"mia": HORN1, "max": HORN2},
+      "taking over replaces only the shown seating of the piece, and only the voices of that piece")
+wp_eval(f'global $wpdb; $wpdb->delete("{{$wpdb->prefix}}orchestra_seating_plans", ["project_id" => {AUTUMN}]);'
+        f' $wpdb->delete("{{$wpdb->prefix}}orchestra_seating_seats", ["project_id" => {AUTUMN}]);')
+_, page = conductor.get(TAB_DANCE)
+_, page = save(conductor, {"mia": "1-1", "max": "2-2"}, op="piece_project", page=page)
+check("This piece uses the project seating again." in text(page) and plan_rows(DANCE) == 0 and seats(piece=DANCE) == {}
+      and seats() == placement and FRAME not in page, "switching back deletes the seating of the piece")
+
 # --- No master seating (removed in 0.16) -----------------------------------------------------
 _, page = conductor.get(TAB)
 check('value="apply_master"' not in page and "master seating" not in text(page).lower(),
@@ -517,7 +608,7 @@ wp_eval('global $wpdb; $wpdb->insert("{$wpdb->prefix}orchestra_seating_plans", [
 wp_eval('(new Orchestra\\Seating\\Database\\Schema($GLOBALS["wpdb"]))->migrateIfOutdated();')
 left = wp_json('global $wpdb; echo json_encode([(int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}orchestra_seating_seats WHERE project_id = 0"),'
                ' (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}orchestra_seating_plans WHERE project_id = 0")]);')
-check(left == [0, 0] and wp("option", "get", "orchestra_seating_schema_version") == "4",
+check(left == [0, 0] and wp("option", "get", "orchestra_seating_schema_version") == "5",
       "updating deletes a saved master seating")
 
 # --- Participation changes ----------------------------------------------------------------------
@@ -550,10 +641,12 @@ check("data-seating-form" in page and 'name="voice[' not in page,
 wp("post", "meta", "update", str(PROJECT), "orchestra_projects_status", "open")
 
 # --- Deleting -----------------------------------------------------------------------------------
+save(conductor, seats(), op=f"piece_own-{DANCE}", page=conductor.get(TAB_DANCE)[1])
+check(plan_rows(DANCE) == 1, "the piece has its own seating again")
 wp("user", "delete", str(ids["lena"]), "--yes")
-check("lena" not in seats(), "deleting a user removes their seat")
+check("lena" not in seats() and "lena" not in seats(piece=DANCE), "deleting a user removes their seats")
 export = wp_json(f'echo json_encode(apply_filters("wp_privacy_personal_data_exporters", [])["orchestra-seating"]["callback"]("mia@example.com"));')
-check(export and len(export["data"]) == 1 and export["data"][0]["data"][1]["value"] == "A",
+check(export and len(export["data"]) == 2 and export["data"][0]["data"][1]["value"] == "A",
       "the seats are in the personal data export")
 wp("post", "delete", str(PROJECT), str(AUTUMN), "--force")
 left = wp_json('global $wpdb; echo json_encode([(int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}orchestra_seating_seats "),'

@@ -17,8 +17,9 @@ use Orchestra\Seating\Seating\SeatingService;
 
 /**
  * Saves the seating form (admin-post.php?action=orchestra_seating_save). Every button of the form
- * posts here; the `op` field says which one. Changed voices are saved as assignments of
- * orchestra-projects, whatever the button.
+ * posts here; the `op` field says which one, the `piece` field which seating it shows (the project
+ * seating or the seating of a piece). Changed voices are saved as assignments of orchestra-projects,
+ * whatever the button.
  */
 final class SeatingController
 {
@@ -59,23 +60,49 @@ final class SeatingController
         }
 
         $input = \wp_unslash($_POST);
+        $operation = $input[SeatingInput::FIELD_OPERATION] ?? SeatingInput::SAVE;
+        // The seating the form shows: the project seating, or the seating of a piece.
+        $pieceId = SeatingInput::piece($input);
+        $ownPieceIds = $this->seating->ownPieceIds($project->id);
+        if ($pieceId !== null && !\in_array($pieceId, $ownPieceIds, true)) {
+            Notices::error(\__(
+                'This piece no longer has its own seating, so the changes were not saved.',
+                'orchestra-seating'
+            ));
+            Redirect::back();
+        }
+        $newPieceId = SeatingInput::ownPiece($operation);
+        if (
+            $newPieceId !== null && ($pieceId !== null || \in_array($newPieceId, $ownPieceIds, true)
+                || !\in_array($newPieceId, $this->projects->programPieceIds($project->id), true))
+        ) {
+            Notices::error(\__('This piece cannot get a seating of its own.', 'orchestra-seating'));
+            Redirect::back();
+        }
+
         $sources = [];
         foreach ($this->seating->copySources($project) as $source) {
             $sources[$source->id] = $source;
         }
-        [$plan, $errors] = SeatingInput::apply(
-            $input,
-            $this->seating->plan($project),
-            $this->seating->peopleIds($project->id),
-            fn (int $sourceId): ?SeatingPlan => isset($sources[$sourceId]) ? $this->seating->savedPlan($sourceId) : null
-        );
-        if ($errors !== []) {
-            Notices::errors($errors);
-            Redirect::back();
+        if ($operation === SeatingInput::PIECE_PROJECT && $pieceId !== null) {
+            // The seating of the piece is deleted, so its seats need not be saved.
+            $plan = null;
+        } else {
+            [$plan, $errors] = SeatingInput::apply(
+                $input,
+                $this->seating->plan($project, $pieceId),
+                $this->seating->peopleIds($project->id),
+                fn (int $sourceId): ?SeatingPlan => isset($sources[$sourceId])
+                    ? $this->seating->savedPlan($sourceId, $pieceId)
+                    : null
+            );
+            if ($errors !== []) {
+                Notices::errors($errors);
+                Redirect::back();
+            }
+            $this->seating->save($plan);
         }
 
-        $this->seating->save($plan);
-        $operation = $input[SeatingInput::FIELD_OPERATION] ?? SeatingInput::SAVE;
         $changes = [];
         $voicesEditable = $this->seating->voicesEditable($project);
         if ($voicesEditable) {
@@ -86,7 +113,13 @@ final class SeatingController
             );
             Notices::errors($this->seating->changeVoices($project, $changes, \get_current_user_id()));
         }
-        if ($operation === SeatingInput::COPY) {
+        if ($plan === null) {
+            $this->seating->deletePiecePlan($project->id, $pieceId);
+            Notices::success(\__('This piece uses the project seating again.', 'orchestra-seating'));
+        } elseif ($newPieceId !== null) {
+            $this->seating->createPiecePlan($project, $newPieceId);
+            Notices::success(\__('This piece now has its own seating.', 'orchestra-seating'));
+        } elseif ($operation === SeatingInput::COPY) {
             $sourceId = $input[SeatingInput::FIELD_COPY_PROJECT] ?? '';
             $source = $sources[\absint(\is_string($sourceId) ? $sourceId : 0)] ?? null;
             $message = \sprintf(
@@ -98,7 +131,7 @@ final class SeatingController
                 $seated = \array_map(static fn (Seat $seat): int => $seat->userId, $plan->seats);
                 Notices::errors($this->seating->changeVoices(
                     $project,
-                    $this->seating->copiedVoices($source->id, $project->id, $seated),
+                    $this->seating->copiedVoices($source->id, $project->id, $seated, $pieceId),
                     \get_current_user_id()
                 ));
             } else {

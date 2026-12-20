@@ -28,6 +28,20 @@ final class SeatingPlanTest extends TestCase
         $this->assertSame([1, 4], self::gridSize($arranged), 'the grid does not grow');
     }
 
+    public function testASeatingOfAPieceStartsAsACopyOfTheProjectSeating(): void
+    {
+        $project = new SeatingPlan(1, new GridSize(2, 3), [new Seat(1, 1, 1), new Seat(2, 2, 3)], true);
+
+        $piece = $project->forPiece(12);
+
+        $this->assertSame(12, $piece->pieceId);
+        $this->assertNull($project->pieceId, 'the project seating stays as it is');
+        $this->assertSame(self::seats($project), self::seats($piece));
+        $this->assertSame([2, 3], self::gridSize($piece));
+        $this->assertFalse($piece->saved);
+        $this->assertSame(12, $piece->deleteRow(1)->pieceId, 'changes keep the piece');
+    }
+
     public function testTakingOverKeepsEveryonesPlaceWithoutEmptyRowsAndColumns(): void
     {
         $current = new SeatingPlan(2, new GridSize(1, 3), [new Seat(9, 1, 1)], true);
